@@ -3,13 +3,13 @@ from crewai import Agent, Task, Crew, Process, LLM
 
 
 def run_repo_audit(file_contents: str, file_name: str) -> str:
-    """Analyzes a single local code file's contents for architectural flaws
+    """Analyzes source code file or directory payload for architectural flaws
 
     and security risks using a sequential multi-agent crew.
 
     Args:
-        file_contents (str): The raw code payload of the file to analyze.
-        file_name (str): The filename or path for context.
+        file_contents (str): The raw code payload or aggregated directory payload.
+        file_name (str): The filename, directory name, or target path for context.
 
     Returns:
         str: The consolidated execution output from the audit crew.
@@ -38,21 +38,20 @@ def run_repo_audit(file_contents: str, file_name: str) -> str:
         audit_llm = LLM(model=model_name, api_key=openai_key)
     else:
         raise ValueError(
-            "No API key provided. Please set GROQ_API_KEY, OPENROUTER_API_KEY, "
-            "GEMINI_API_KEY, or OPENAI_API_KEY."
+            "No API key configured. Please provide an API key for Groq, OpenRouter, Gemini, or OpenAI."
         )
 
     # Instantiate Senior Code Quality Auditor Agent
     quality_auditor = Agent(
         role="Senior Code Quality Auditor",
         goal=(
-            f"Analyze the code file '{file_name}' for maintainability, style, "
-            "structural flaws, and design pattern adherence."
+            f"Analyze target '{file_name}' for maintainability, style, "
+            "structural flaws, code smells, and design pattern adherence."
         ),
         backstory=(
-            "You are a veteran Principal Architect with extensive experience in software design, "
-            "clean code principles, modular architecture, and code maintainability. "
-            "Your objective is to identify structural weaknesses, code smells, and refactoring opportunities."
+            "You are a veteran Principal Architect specializing in clean architecture, "
+            "design patterns, code maintainability, and refactoring strategies. "
+            "Provide an in-depth, structured evaluation with concrete recommendations."
         ),
         llm=audit_llm,
         verbose=True,
@@ -63,13 +62,13 @@ def run_repo_audit(file_contents: str, file_name: str) -> str:
     appsec_lead = Agent(
         role="AppSec Engineering Lead",
         goal=(
-            f"Analyze the code file '{file_name}' for security vulnerabilities, "
-            "hardcoded secrets, injection vectors, and concurrency bottlenecks."
+            f"Analyze target '{file_name}' for security vulnerabilities, "
+            "hardcoded secrets, injection vectors, input validation flaws, and concurrency traps."
         ),
         backstory=(
-            "You are a renowned Application Security Lead specializing in static vulnerability analysis, "
-            "secure coding practices, threat modeling, and concurrency safety. "
-            "Your objective is to find security risks, potential exploits, leak risks, and performance traps."
+            "You are a Principal Application Security Engineer specializing in threat modeling, "
+            "OWASP Top 10 vulnerabilities, secure coding practices, and risk mitigation. "
+            "Highlight high-risk security flaws, severity ratings, and actionable fixes."
         ),
         llm=audit_llm,
         verbose=True,
@@ -79,30 +78,30 @@ def run_repo_audit(file_contents: str, file_name: str) -> str:
     # Define sequential audit tasks
     quality_task = Task(
         description=(
-            f"Conduct a thorough code quality analysis of the file '{file_name}'.\n\n"
-            f"--- File Name: {file_name} ---\n"
-            f"--- File Contents ---\n{file_contents}\n---------------------\n\n"
-            "Analyze maintainability, code formatting, anti-patterns, structural design, "
-            "and cyclomatic complexity. Provide clear actionable feedback."
+            f"Conduct a thorough code quality and architecture review of target '{file_name}'.\n\n"
+            f"--- Target: {file_name} ---\n"
+            f"--- Source Code / Directory Payload ---\n{file_contents}\n---------------------\n\n"
+            "Analyze readability, maintainability, structural smells, and anti-patterns. "
+            "Formulate clear refactoring guidance."
         ),
         expected_output=(
-            "A structured report listing code quality issues, design pattern improvements, "
-            "and maintainability recommendations."
+            "A structured report detailing code quality findings, architectural flaws, "
+            "and design pattern improvements."
         ),
         agent=quality_auditor,
     )
 
     appsec_task = Task(
         description=(
-            f"Conduct a security and performance bottleneck audit on file '{file_name}'.\n\n"
-            f"--- File Name: {file_name} ---\n"
-            f"--- File Contents ---\n{file_contents}\n---------------------\n\n"
-            "Examine for security vulnerabilities (e.g., injection, insecure deserialization), "
-            "hardcoded credentials/tokens, input validation gaps, and concurrency or threading bottlenecks."
+            f"Conduct a comprehensive security and concurrency audit of target '{file_name}'.\n\n"
+            f"--- Target: {file_name} ---\n"
+            f"--- Source Code / Directory Payload ---\n{file_contents}\n---------------------\n\n"
+            "Examine for security vulnerabilities (injection, hardcoded credentials, token leaks, "
+            "insecure deserialization) and concurrency bottlenecks. Synthesize with prior findings."
         ),
         expected_output=(
-            "An Application Security audit report classifying vulnerabilities by severity, "
-            "detailing risk impact, and providing secure code remedies."
+            "An AppSec vulnerability report detailing security risks, severity ratings (CRITICAL/HIGH/MEDIUM/LOW), "
+            "and defensive remediation steps."
         ),
         agent=appsec_lead,
     )
@@ -115,6 +114,6 @@ def run_repo_audit(file_contents: str, file_name: str) -> str:
         verbose=True,
     )
 
-    # Execute crew execution and return consolidated output string
+    # Execute crew kickoff and return consolidated output
     result = crew.kickoff()
     return str(result)
