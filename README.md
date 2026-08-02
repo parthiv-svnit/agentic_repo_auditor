@@ -54,6 +54,26 @@ graph TD
 
 ---
 
+## 📂 Project Structure
+
+```text
+agentic_repo_auditor/
+├── .github/
+│   └── workflows/
+│       └── ci.yml             # GitHub Actions CI automation
+├── .audit_history/             # Local cached historical audit markdown reports
+├── app.py                      # Interactive Streamlit frontend dashboard
+├── audit_crew.py               # CrewAI multi-agent audit execution backend
+├── Dockerfile                  # Multi-stage production container build
+├── requirements.txt            # Python dependencies
+├── .env                        # Local environment secrets (ignored by Git)
+├── .gitignore                  # Git untracked files & credentials filter
+├── LICENSE                     # MIT License
+└── README.md                   # Project documentation & guide
+```
+
+---
+
 ## 🚀 Quickstart Guide
 
 ### Prerequisites
@@ -125,6 +145,29 @@ Access the application at `http://localhost:8501`.
 
 ---
 
+## 🤝 Contributing
+
+Contributions are welcome and greatly appreciated! Follow these steps to contribute:
+
+1. **Fork the Repository** on GitHub.
+2. **Create a Feature Branch**:
+   ```bash
+   git checkout -b feature/amazing-feature
+   ```
+3. **Commit your Changes**:
+   ```bash
+   git commit -m "Add amazing new feature"
+   ```
+4. **Push to the Branch**:
+   ```bash
+   git push origin feature/amazing-feature
+   ```
+5. **Open a Pull Request** against the `main` branch.
+
+Please ensure all dependencies in `requirements.txt` remain compatible and test your changes locally before submitting your pull request.
+
+---
+
 ## 🛠️ Tech Stack
 
 - **Frontend**: [Streamlit](https://streamlit.io/)
@@ -137,4 +180,4 @@ Access the application at `http://localhost:8501`.
 
 ## 📄 License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details.
