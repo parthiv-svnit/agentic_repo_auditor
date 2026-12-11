@@ -1,13 +1,29 @@
 # Environment & secrets
 .env
 *.env
+.env.*
+!.env.example
 
 # Python runtime & virtual environment
 venv/
 .venv/
 __pycache__/
-*.pyc
-*.pyo
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Tooling caches
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Auditor output (web database, local history, exported reports).
+# /data/ is root-only on purpose: web/data/ holds the committed sample report.
+/data/
+.audit_history/
+*.sarif
 
 # IDE & OS files
 .DS_Store

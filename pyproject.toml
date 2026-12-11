@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentic-repo-auditor"
+version = "2.0.0"
+description = "Hybrid static analysis + multi-agent LLM code auditor with grounded findings and SARIF output"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = ["pydantic>=2.7"]  # the static core is dependency-light on purpose
+
+[project.optional-dependencies]
+llm = ["crewai==0.193.2", "python-dotenv>=1.0"]
+web = ["crewai==0.193.2", "python-dotenv>=1.0", "fastapi==0.167.0", "uvicorn==0.52.0"]
+
+[project.scripts]
+repo-auditor = "auditor.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["auditor*", "web*"]
+
+[tool.setuptools.package-data]
+web = ["static/**/*", "data/*.json"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "BLE", "C90", "RUF"]
+ignore = [
+    "S101",   # assert is fine in tests
+    "RUF001", # intentional unicode (· and emoji) in UI strings
+    "RUF012", # mutable class attribute annotations
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S311", "S105", "S106", "S107"]  # fake tokens and passwords are fine in tests
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.isort]
+known-first-party = ["auditor"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q -p no:anyio"
+filterwarnings = ["ignore:Using `httpx` with `starlette.testclient`"]
