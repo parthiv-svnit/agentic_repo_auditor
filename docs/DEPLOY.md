@@ -10,6 +10,7 @@ Email/password sign-in and guest accounts work out of the box. What you configur
 |---|---|---|
 | Groq API key (recommended: powers the free shared AI reviews) | [console.groq.com/keys](https://console.groq.com/keys) (free) | `GROQ_API_KEY` |
 | A public URL (**recommended**) | given by your host, e.g. `https://my-auditor.onrender.com` | `PUBLIC_URL`: secure cookies, link previews, OAuth redirects |
+| A GitHub token (**required on Render and other shared hosts**) | GitHub → Settings → Developer settings → [Fine-grained tokens](https://github.com/settings/personal-access-tokens/new): "Public repositories (read-only)", no permissions | `GITHUB_TOKEN`: lets guests and email users audit GitHub repositories (see below) |
 | GitHub OAuth App (*optional*) | GitHub → Settings → Developer settings → OAuth Apps | adds "Continue with GitHub" (`GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`) |
 
 ---
@@ -19,11 +20,27 @@ Email/password sign-in and guest accounts work out of the box. What you configur
 1. Push this repository to your GitHub account.
 2. On [render.com](https://render.com), choose **New → Blueprint** and select the repository. Render reads
    [`render.yaml`](../render.yaml) and creates a Docker web service with a `/healthz` health check.
-3. When asked for environment variables, set `GROQ_API_KEY`. Leave the others empty for now.
+3. When asked for environment variables, set `GROQ_API_KEY` and `GITHUB_TOKEN`
+   ([why](#why-github_token-is-required-on-shared-hosts)). Leave the others empty for now.
 4. After the first deploy, copy the service URL (e.g. `https://agentic-repo-auditor.onrender.com`), set
    it as `PUBLIC_URL`, and redeploy. Email and guest sign-in already work at this point.
 5. *Optional:* [create the GitHub OAuth App](#creating-the-github-oauth-app-optional) with that URL, set
    `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`, and redeploy to add "Continue with GitHub".
+
+### Why `GITHUB_TOKEN` is required on shared hosts
+
+Listing a repository's files uses the GitHub API. Without a token, GitHub allows **60 requests per
+hour per IP address**, and on Render (and most free hosts) many services share the same outbound
+IP addresses, so other people's traffic can use up that allowance before your first audit. Audits
+then fail with "GitHub API rate limit reached". Users who sign in with GitHub use their own token,
+but guests and email users rely on `GITHUB_TOKEN`, which raises the limit to **5,000 requests per
+hour**. Each audit uses about three API requests; the files themselves are downloaded from
+`raw.githubusercontent.com`, which does not count.
+
+To create one: GitHub → **Settings → Developer settings → Personal access tokens → Fine-grained
+tokens → Generate new token**. Choose **Public repositories (read-only)** and grant no
+permissions, then add it on Render under **Environment** as `GITHUB_TOKEN` and choose **Save and
+deploy**. The token can only read public data, so leaking it would expose nothing.
 
 Free-plan behaviour to know about:
 
@@ -89,7 +106,7 @@ variables. The app requests **no OAuth scopes**: users grant access to their pub
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | (none) | GitHub sign-in; without them the button is hidden |
 | `GROQ_API_KEY` | (none) | Shared key for AI reviews; without it audits run static-only unless users bring a key |
 | `GROQ_MODEL` | `groq/openai/gpt-oss-120b` | Model for the agents |
-| `GITHUB_TOKEN` | (none) | Fallback GitHub API token (users' own sign-in tokens are used first) |
+| `GITHUB_TOKEN` | (none) | GitHub API token for guests and email users (GitHub sign-in tokens are used first). **Required on shared hosts such as Render** |
 | `AUDITOR_DAILY_AUDITS` | `20` | Audits per user per 24 hours |
 | `AUDITOR_DAILY_AI_AUDITS` | `5` | AI audits per user per 24 hours on the shared key (own keys are unlimited) |
 | `AUDITOR_GLOBAL_DAILY_AI_AUDITS` | `150` | AI audits per 24 hours on the shared key across *all* users (protects the provider's daily quota) |
@@ -128,5 +145,5 @@ Open <http://localhost:8000>, click **Audit a repository**, then **Continue as g
 | GitHub sign-in loops back with "That sign-in attempt expired" | `PUBLIC_URL` is missing or has the wrong scheme or host |
 | "Too many new accounts from this network today" | The per-IP sign-up limit; raise `AUDITOR_SIGNUPS_PER_IP_PER_DAY` if many users share one network |
 | Audits say "No Groq key available: running static analysis only" | Set `GROQ_API_KEY`, or users can paste their own key for Groq, Gemini, OpenRouter, OpenAI or Claude on the New audit page |
-| "GitHub API rate limit reached" | Users who sign in with GitHub get their own limit; for anonymous fallbacks set `GITHUB_TOKEN` (a fine-grained token with no permissions is enough) |
+| "GitHub API rate limit reached" | Set `GITHUB_TOKEN` ([details](#why-github_token-is-required-on-shared-hosts)); shared hosts exhaust GitHub's 60-requests-per-hour limit for unauthenticated calls. Users who sign in with GitHub use their own limit |
 | Out-of-memory restarts on a small plan | Set `AUDITOR_MAX_WORKERS=1` |

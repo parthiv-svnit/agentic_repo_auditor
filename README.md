@@ -462,7 +462,7 @@ All settings are environment variables. For local development, put them in `.env
 | `GROQ_MODEL` | `groq/openai/gpt-oss-120b` | Model used with the shared key |
 | `PUBLIC_URL` | (none) | Public site URL: enables secure cookies, HSTS and GitHub sign-in redirects |
 | `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | (none) | Enables "Continue with GitHub" |
-| `GITHUB_TOKEN` | (none) | Higher GitHub API rate limit for signed-out fetches |
+| `GITHUB_TOKEN` | (none) | GitHub API token for guests and email users; **required on shared hosts such as Render** |
 | `AUDITOR_DAILY_AUDITS` | `20` | Audits per user per 24 hours |
 | `AUDITOR_DAILY_AI_AUDITS` | `5` | AI audits per user per 24 hours on the shared key |
 | `AUDITOR_GLOBAL_DAILY_AI_AUDITS` | `150` | AI audits per 24 hours on the shared key, across all users |
@@ -502,7 +502,9 @@ The app is a single Docker container. The quickest free option is **Render**:
 1. Push the repository to GitHub.
 2. On [render.com](https://render.com), choose **New → Blueprint** and select the repository.
    Render reads [`render.yaml`](render.yaml).
-3. Set `GROQ_API_KEY` when asked, and leave the rest empty.
+3. Set `GROQ_API_KEY` and `GITHUB_TOKEN` when asked (a
+   [fine-grained token](https://github.com/settings/personal-access-tokens/new) with read-only
+   access to public repositories), and leave the rest empty.
 4. After the first deploy, set `PUBLIC_URL` to the service URL and redeploy.
 5. *Optional:* create a GitHub OAuth App and set `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`.
 
@@ -603,7 +605,7 @@ service.
 | "No Groq key available: running static analysis only" | Set `GROQ_API_KEY`, or paste your own key on the New audit page |
 | "Groq rejected this API key" (or another provider) | Create a new key with the **Get a key** link and use **Test key** |
 | A provider rate-limit or daily-limit message | Free tiers have per-minute and per-day limits; wait, or use your own key or another provider |
-| "GitHub API rate limit reached" | Sign in with GitHub (each user gets their own limit) or set `GITHUB_TOKEN` |
+| "GitHub API rate limit reached" | Set `GITHUB_TOKEN` on the server (essential on Render), or sign in with GitHub |
 | "You already have an audit in progress" | Each user runs one audit at a time; wait for it to finish or cancel it |
 | The deployed site takes a minute to load | Render's free plan sleeps after 15 idle minutes; the first request wakes it |
 

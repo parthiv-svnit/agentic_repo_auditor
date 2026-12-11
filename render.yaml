@@ -16,5 +16,5 @@ services:
         sync: false
       - key: GROQ_API_KEY
         sync: false
-      - key: GITHUB_TOKEN         # optional: higher GitHub API limits for signed-out fallbacks
-        sync: false
+      - key: GITHUB_TOKEN         # required here: Render's shared outbound IPs exhaust GitHub's
+        sync: false               # unauthenticated limit (fine-grained token, public repos, read-only)
