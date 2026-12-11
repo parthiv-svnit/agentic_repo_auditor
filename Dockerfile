@@ -8,8 +8,10 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 RUN python -m venv /opt/venv
 ENV PATH="/opt/venv/bin:$PATH"
+# requirements.txt is a lock file: every package, direct or transitive, pinned with its hashes,
+# so each build installs exactly the tested versions and rejects tampered downloads.
 COPY requirements.txt .
-RUN pip install -r requirements.txt
+RUN pip install --require-hashes -r requirements.txt
 
 # ---- runtime stage
 FROM python:3.11-slim AS runtime

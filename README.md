@@ -552,10 +552,21 @@ docs/                       # DESIGN.md · DEPLOY.md · screenshots
 ## Development and testing
 
 ```bash
-pip install -r requirements-dev.txt
+pip install -r requirements-dev.txt        # the dev lock: runtime + test tools, all hash-pinned
 ruff check .                               # lint, including bandit security (S) and complexity (C90) rules
 pytest                                     # 242 tests, no network or API keys needed
 python -m auditor scan . --fail-on high    # the project must pass its own audit
+```
+
+**Dependencies are locked.** `requirements.in` and `requirements-dev.in` list the direct
+dependencies; `requirements.txt` and `requirements-dev.txt` are generated lock files that pin every
+package (including transitive ones) with SHA-256 hashes, for every platform and Python 3.11+. The
+Docker build installs with `--require-hashes`, so it gets exactly the tested versions. To change a
+dependency, edit the `.in` file and regenerate:
+
+```bash
+uv pip compile requirements.in --universal --python-version 3.11 --generate-hashes -o requirements.txt
+uv pip compile requirements-dev.in --universal --python-version 3.11 --generate-hashes -o requirements-dev.txt
 ```
 
 The test suite covers every analyzer, the GitHub fetcher (with mocked HTTP), context packing,
