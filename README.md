@@ -491,7 +491,7 @@ A security tool has to be secure itself. Main protections:
 | Data sent to AI | Secrets are redacted and `.env` files are never sent |
 | Abuse | Per-user and global quotas, a bounded job queue, per-IP sign-up limits |
 | Container | Non-root user; the image copies an explicit file allow-list, so `.env` can never be baked in |
-| Supply chain | The project audits itself in CI and must pass `--fail-on high` |
+| Supply chain | Dependencies locked with SHA-256 hashes and installed with `--require-hashes`; base image pinned by digest; Dependabot updates all three weekly; the project audits itself in CI and must pass `--fail-on high` |
 
 The threat model is in [docs/DESIGN.md](docs/DESIGN.md#6-securing-the-auditor-itself).
 
@@ -617,6 +617,9 @@ More deployment issues are covered in [docs/DEPLOY.md](docs/DEPLOY.md#troublesho
 4. Open a pull request describing the change.
 
 New rules go in `auditor/analyzers/`, with a positive and a negative test case in `tests/`.
+
+Found a security problem? Please report it privately as described in [SECURITY.md](SECURITY.md)
+rather than opening an issue.
 
 ## License
 

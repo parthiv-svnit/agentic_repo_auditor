@@ -1,7 +1,9 @@
 # syntax=docker/dockerfile:1
 
+# Base image pinned by digest for reproducible builds; Dependabot proposes digest updates weekly.
+
 # ---- build stage: compilers stay here and never reach the runtime image
-FROM python:3.11-slim AS builder
+FROM python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34 AS builder
 ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 RUN apt-get update \
     && apt-get install -y --no-install-recommends build-essential \
@@ -14,7 +16,7 @@ COPY requirements.txt .
 RUN pip install --require-hashes -r requirements.txt
 
 # ---- runtime stage
-FROM python:3.11-slim AS runtime
+FROM python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34 AS runtime
 ENV PATH="/opt/venv/bin:$PATH" \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \

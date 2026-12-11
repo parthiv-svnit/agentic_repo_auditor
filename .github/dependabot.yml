@@ -1,0 +1,31 @@
+# Weekly dependency updates. Minor and patch bumps arrive grouped in one pull request per
+# ecosystem, and CI (tests, self-audit, Docker build) must pass before anything is merged.
+version: 2
+updates:
+  - package-ecosystem: pip          # requirements*.txt lock files (hash-pinned)
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      python-minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      github-actions:
+        patterns: ["*"]
+
+  - package-ecosystem: docker       # the digest-pinned python:3.11-slim base image
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    ignore:
+      - dependency-name: python     # stay on Python 3.11 until it is upgraded on purpose
+        update-types: [version-update:semver-major, version-update:semver-minor]
