@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AgenticRepo-Auditor · AI code review that has to show its work</title>
+  <meta name="description" content="Static analysis finds candidate issues, CrewAI agents triage them and hunt for logic flaws, and a grounding verifier rejects every AI claim that is not backed by real code.">
+  <meta property="og:title" content="AgenticRepo-Auditor: AI code review that has to show its work">
+  <meta property="og:description" content="Static rules find candidates, CrewAI agents triage them, and every AI claim is verified against the source.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="%BASE_URL%/">
+  <meta property="og:image" content="%BASE_URL%/static/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="%BASE_URL%/">
+  <meta name="theme-color" content="#080b12">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <script type="module" src="/static/js/landing.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="nav">
+    <div class="container nav-inner">
+      <a class="logo" href="/" aria-label="AgenticRepo-Auditor home">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="logo-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b93ff"/><stop offset="1" stop-color="#2dd4bf"/></linearGradient></defs><path d="M16 3l11 4v8c0 6.6-4.6 12.3-11 14-6.4-1.7-11-7.4-11-14V7l11-4z" fill="url(#logo-g)" fill-opacity=".16" stroke="url(#logo-g)" stroke-width="2" stroke-linejoin="round"/><path d="M11 16.5l3.5 3.5 7-7" fill="none" stroke="url(#logo-g)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>AgenticRepo<span class="logo-sub">-Auditor</span></span>
+      </a>
+      <nav class="nav-links" id="site-links" aria-label="Sections">
+        <a href="#how">How it works</a>
+        <a href="#trust">Trust</a>
+        <a href="#lessons">Lessons</a>
+        <a href="#use">Use it</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn btn-ghost btn-sm hide-sm" href="https://github.com/parthiv-svnit/agentic_repo_auditor" target="_blank" rel="noopener noreferrer" aria-label="Source code on GitHub"><i data-icon="github"></i><span>Source</span></a>
+        <div id="user-slot"><a class="btn btn-primary btn-sm" href="/login">Sign in</a></div>
+        <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-links" aria-label="Menu"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow">
+            <span class="chip chip-brand"><i data-icon="sparkles"></i>CrewAI agents</span>
+            <span class="chip"><i data-icon="scan"></i>46 static rules</span>
+            <span class="chip"><i data-icon="shieldCheck"></i>Grounded findings</span>
+          </div>
+          <h1>AI code review that has to <span class="grad-text">show its work.</span></h1>
+          <p class="lede">AgenticRepo-Auditor runs deterministic security rules over every file, lets a team of AI agents triage the results and hunt for logic flaws, then <strong>rejects every AI claim whose quoted code isn't actually in your repository.</strong></p>
+          <div class="hero-ctas">
+            <a class="btn btn-primary btn-lg" href="/app" data-auth-cta-long>Audit a repository <i data-icon="arrowRight"></i></a>
+            <a class="btn btn-lg" href="/r/sample"><i data-icon="eye"></i>View a sample report</a>
+          </div>
+          <div class="hero-note">
+            <span><i data-icon="check"></i>Free to try</span>
+            <span><i data-icon="check"></i>Email, GitHub or one-click guest login</span>
+            <span><i data-icon="check"></i>Open source, MIT</span>
+          </div>
+        </div>
+        <div class="card terminal" aria-label="Replay of a real audit">
+          <div class="terminal-bar"><i></i><i></i><i></i><span>live audit replay · sample report</span></div>
+          <div class="terminal-body" id="terminal" aria-live="off"></div>
+        </div>
+      </div>
+      <div class="container">
+        <div class="stats reveal">
+          <div class="stat"><div class="stat-value">46</div><div class="stat-label">deterministic rules: AST, secrets, CI, Docker</div></div>
+          <div class="stat"><div class="stat-value">3</div><div class="stat-label">specialised agents with separate jobs</div></div>
+          <div class="stat"><div class="stat-value">100%</div><div class="stat-label">of reported AI findings verified in source</div></div>
+          <div class="stat"><div class="stat-value" data-test-count>180+</div><div class="stat-label">automated tests, no network needed</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="why">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="kicker">The problem</div>
+          <h2>Neither approach works on its own</h2>
+          <p>Pure LLM reviewers invent issues. Pure rule engines drown you in noise and miss anything that needs context. This project uses each to check the other.</p>
+        </div>
+        <div class="grid-3">
+          <article class="card feature reveal">
+            <div class="feature-icon"><i data-icon="bot"></i></div>
+            <h3>LLM-only review hallucinates</h3>
+            <p>The first version of this project was a plain LLM wrapper. Its saved report said:</p>
+            <blockquote class="quote">"The audit_crew.py module uses the pickle library to serialize and deserialize data."<cite>That file never imported pickle.</cite></blockquote>
+          </article>
+          <article class="card feature reveal">
+            <div class="feature-icon"><i data-icon="scan"></i></div>
+            <h3>Rule-only scanners are noisy and blind</h3>
+            <p>They flag a hard-coded <code class="inline">ls</code> passed to a shell as command injection, and they cannot see that an admin endpoint never checks who is calling it.</p>
+          </article>
+          <article class="card feature feature-accent reveal">
+            <div class="feature-icon"><i data-icon="shieldCheck"></i></div>
+            <h3>So: rules find, agents judge, code decides</h3>
+            <p>Every AI finding must quote evidence. A verifier checks the quote against the exact lines the model was shown. No match, no finding.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="how">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="kicker">How it works</div>
+          <h2>Six stages, one evidence trail</h2>
+          <p>Each stage is a small module with one job. Only one of them talks to an LLM, and nothing it says is trusted without proof.</p>
+        </div>
+        <div class="pipeline">
+          <article class="card step reveal"><div class="step-num">01</div><h3><i data-icon="download"></i>Ingest</h3><p>Public GitHub repository or a .zip upload. Big repos are fetched selectively: one tree listing, then only source files within a byte budget, pinned to a commit.</p><span class="tag">Git Trees API · keep-alive</span></article>
+          <article class="card step reveal"><div class="step-num">02</div><h3><i data-icon="scan"></i>Static analysis</h3><p>AST rules with import-alias resolution and dataflow, secret detection with Shannon entropy, Dockerfile and GitHub Actions checks, McCabe complexity.</p><span class="tag">46 rules · offline · seconds</span></article>
+          <article class="card step reveal"><div class="step-num">03</div><h3><i data-icon="box"></i>Context packing</h3><p>Files ranked by risk and packed into the model's token budget, with excerpts around findings. Secrets are redacted and env files are never sent.</p><span class="tag">±12-line excerpts</span></article>
+          <article class="card step reveal"><div class="step-num">04</div><h3><i data-icon="bot"></i>Agent review</h3><p>A Principal Architect and an AppSec Lead triage every candidate and hunt for authorization gaps, SSRF and path traversal. Free on Groq, or bring your own Gemini, OpenAI, Claude or OpenRouter key.</p><span class="tag">CrewAI · 5 LLM providers</span></article>
+          <article class="card step reveal"><div class="step-num">05</div><h3><i data-icon="search"></i>Grounding</h3><p>Each claim must quote code. Exact, relocated or fuzzy match against the shown lines, or it is rejected. Duplicates are merged by CWE class, not just location.</p><span class="tag">difflib ratio ≥ 0.85</span></article>
+          <article class="card step reveal"><div class="step-num">06</div><h3><i data-icon="chart"></i>Score &amp; summarise</h3><p>Deterministic scores from verified findings. The audit-lead agent writes the summary without ever seeing an unverified claim. Export to SARIF.</p><span class="tag">SARIF 2.1.0 · Markdown · JSON</span></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="trust">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="kicker">Trust boundaries</div>
+          <h2>What the AI is and isn't allowed to do</h2>
+          <p>Enforced in code, not in the prompt. Every rule below exists because a live run produced exactly that failure.</p>
+        </div>
+        <div class="trust">
+          <div class="card card-pad may reveal">
+            <h3><i data-icon="check"></i>The AI may</h3>
+            <ul>
+              <li><i data-icon="check"></i><span>Dismiss low-severity or heuristic static findings as false positives, with a reason</span></li>
+              <li><i data-icon="check"></i><span>Report new vulnerabilities, if it quotes the code that proves them</span></li>
+              <li><i data-icon="check"></i><span>Write the executive summary from verified results</span></li>
+              <li><i data-icon="check"></i><span>Rate a finding's severity up to High</span></li>
+            </ul>
+          </div>
+          <div class="card card-pad maynot reveal">
+            <h3><i data-icon="x"></i>The AI may not</h3>
+            <ul>
+              <li><i data-icon="x"></i><span>Silence a critical or high-confidence finding. It can only mark it <em>disputed</em> for a human</span></li>
+              <li><i data-icon="x"></i><span>Add a finding without evidence that exists in the source</span></li>
+              <li><i data-icon="x"></i><span>Reference finding IDs it invented, or see unverified claims when summarising</span></li>
+              <li><i data-icon="x"></i><span>Create a Critical finding. That level is reserved for deterministic evidence</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="lessons">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="kicker">Lessons from live runs</div>
+          <h2>Built against a real model, not a mock</h2>
+          <p>Each of these surfaced while running the pipeline against Groq, and each one changed the design.</p>
+        </div>
+        <div class="grid-3">
+          <article class="card lesson reveal"><span class="chip">Provider</span><h3>The default model disappeared</h3><p>Groq retired Llama 3.3 70B mid-project. Real limits were then read from rate-limit headers instead of assumed: 8k tokens per minute.</p><div class="fix"><i data-icon="check"></i>Sliding-window limiter + retry on provider hints</div></article>
+          <article class="card lesson reveal"><span class="chip">Reasoning</span><h3>Thinking ate the whole budget</h3><p>gpt-oss spent 1,947 of 2,500 output tokens reasoning, and the JSON answer was cut off. At low effort it used 475.</p><div class="fix"><i data-icon="check"></i>Measured, then set reasoning effort explicitly</div></article>
+          <article class="card lesson reveal"><span class="chip">Triage</span><h3>The AI dismissed a real bug</h3><p>It called a GitHub Actions script injection harmless because "the title is only echoed". It isn't: the shell runs it.</p><div class="fix"><i data-icon="check"></i>AI can dispute, never close, high-confidence findings</div></article>
+          <article class="card lesson reveal"><span class="chip">Prompting</span><h3>Prompts are suggestions</h3><p>Told explicitly to skip security issues, the architect agent re-reported every one as a quality issue.</p><div class="fix"><i data-icon="check"></i>Invariants moved from the prompt into code</div></article>
+          <article class="card lesson reveal"><span class="chip">Dedup</span><h3>Same line, different bug</h3><p>An SSRF and a disabled TLS check sat on one line. Location-based de-duplication merged them.</p><div class="fix"><i data-icon="check"></i>Duplicates now require the same CWE class</div></article>
+          <article class="card lesson reveal"><span class="chip">Scale</span><h3>Big repos broke the archive limit</h3><p>Whole-repository zip downloads failed past 50 MB. A 400 MB repo often has only a few MB of source.</p><div class="fix"><i data-icon="check"></i>Selective fetch: tree listing + parallel file pulls</div></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="use">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="kicker">Use it anywhere</div>
+          <h2>Browser, terminal or CI pipeline</h2>
+          <p>The same engine powers this site, a command-line tool and a GitHub Actions quality gate that annotates pull requests.</p>
+        </div>
+        <div class="reveal">
+          <div class="tabs" role="tablist" aria-label="Ways to use it">
+            <button class="tab" role="tab" aria-selected="true" data-code="web"><i data-icon="globe"></i>Web</button>
+            <button class="tab" role="tab" aria-selected="false" data-code="cli"><i data-icon="terminal"></i>CLI</button>
+            <button class="tab" role="tab" aria-selected="false" data-code="ci"><i data-icon="branch"></i>GitHub Actions</button>
+          </div>
+          <div class="card code-panel">
+            <button class="btn btn-sm copy" type="button" data-copy><i data-icon="copy"></i>Copy</button>
+<pre data-panel="web"><code><span class="c-com"># 1. Sign in (email, GitHub or guest)   2. Paste a public repository URL</span>
+https://github.com/owner/repository
+<span class="c-com"># 3. Pick an AI provider: free shared Groq, or your own Gemini / OpenAI / Claude / OpenRouter key</span>
+<span class="c-com"># 4. Watch the agents live   5. Share, export (Markdown, JSON, SARIF, PDF) or embed a README badge</span></code></pre>
+<pre data-panel="cli" class="hidden"><code><span class="c-com"># static rules only: offline, seconds</span>
+python -m auditor scan .
+<span class="c-com"># add the AI agents (free Groq key)</span>
+python -m auditor scan https://github.com/owner/repo --llm --format md -o report.md
+<span class="c-com"># CI quality gate: exit code 1 on any open high/critical finding</span>
+python -m auditor scan . --format sarif -o audit.sarif --fail-on high</code></pre>
+<pre data-panel="ci" class="hidden"><code><span class="c-key">- run:</span> pip install pydantic   <span class="c-com"># the static engine needs nothing else</span>
+<span class="c-key">- run:</span> python -m auditor scan . --format sarif -o audit.sarif --fail-on high
+<span class="c-key">- uses:</span> github/codeql-action/upload-sarif@v4
+  <span class="c-key">if:</span> always()
+  <span class="c-key">with:</span> { sarif_file: audit.sarif }   <span class="c-com"># findings appear as PR annotations</span></code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="stack">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="kicker">Built with</div>
+          <h2>Small, explainable stack</h2>
+          <p>One container: a FastAPI service with a background job queue, server-sent events for live progress, SQLite for persistence, and a dependency-free front end.</p>
+        </div>
+        <div class="stack reveal">
+          <span class="chip">Python 3.11+</span><span class="chip">FastAPI</span><span class="chip">CrewAI</span><span class="chip">Groq · gpt-oss-120b</span>
+          <span class="chip">Groq · Gemini · OpenAI · Claude · OpenRouter</span><span class="chip">Pydantic</span><span class="chip">SQLite (WAL)</span><span class="chip">Server-Sent Events</span><span class="chip">GitHub OAuth</span><span class="chip">scrypt</span>
+          <span class="chip">Python AST</span><span class="chip">SARIF 2.1.0</span><span class="chip">Docker</span><span class="chip">GitHub Actions</span><span class="chip">Vanilla JS, no build step</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="card cta reveal">
+          <h2>See what the agents find in your code</h2>
+          <p>Paste a public repository and watch static rules, agents and the verifier work in real time.</p>
+          <div class="hero-ctas">
+            <a class="btn btn-primary btn-lg" href="/app">Audit a repository <i data-icon="arrowRight"></i></a>
+            <a class="btn btn-lg" href="https://github.com/parthiv-svnit/agentic_repo_auditor/blob/main/docs/DESIGN.md" target="_blank" rel="noopener noreferrer"><i data-icon="file"></i>Read the design notes</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>AgenticRepo-Auditor · built by <a href="https://github.com/parthiv-svnit" target="_blank" rel="noopener noreferrer">Parthiv Dave</a> · MIT License</span>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="/r/sample">Sample report</a>
+        <a href="/api/docs">API docs</a>
+        <a href="https://github.com/parthiv-svnit/agentic_repo_auditor" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

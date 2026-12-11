@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard · AgenticRepo-Auditor</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#080b12">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <script type="module" src="/static/js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#view">Skip to content</a>
+  <header class="nav">
+    <div class="container nav-inner">
+      <a class="logo" href="/" aria-label="AgenticRepo-Auditor home"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="logo-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b93ff"/><stop offset="1" stop-color="#2dd4bf"/></linearGradient></defs><path d="M16 3l11 4v8c0 6.6-4.6 12.3-11 14-6.4-1.7-11-7.4-11-14V7l11-4z" fill="url(#logo-g)" fill-opacity=".16" stroke="url(#logo-g)" stroke-width="2" stroke-linejoin="round"/><path d="M11 16.5l3.5 3.5 7-7" fill="none" stroke="url(#logo-g)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>AgenticRepo<span class="logo-sub">-Auditor</span></span></a>
+      <nav class="nav-links hidden" aria-label="Dashboard" id="app-links">
+        <a href="#/new" data-route="new">New audit</a>
+        <a href="#/history" data-route="history">History</a>
+        <a href="#/account" data-route="account">Account</a>
+        <a href="/r/sample">Sample report</a>
+      </nav>
+      <div class="nav-actions"><div id="user-slot"></div><button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="app-links" aria-label="Menu"><span></span><span></span><span></span></button></div>
+    </div>
+  </header>
+  <main class="app-main">
+    <div class="container" id="view" aria-live="polite">
+      <div class="loading"><svg class="spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3a9 9 0 109 9"/></svg>Loading...</div>
+    </div>
+  </main>
+</body>
+</html>

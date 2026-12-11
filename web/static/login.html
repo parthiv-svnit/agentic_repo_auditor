@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · AgenticRepo-Auditor</title>
+  <meta name="description" content="Sign in to run AI-assisted security and quality audits on your repositories.">
+  <meta name="theme-color" content="#080b12">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <script type="module" src="/static/js/login.js"></script>
+</head>
+<body class="auth-page">
+  <a class="skip-link" href="#auth-card">Skip to sign in</a>
+  <main class="auth-layout">
+    <section class="auth-aside" aria-label="About AgenticRepo-Auditor">
+      <a class="logo" href="/" aria-label="AgenticRepo-Auditor home"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="logo-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b93ff"/><stop offset="1" stop-color="#2dd4bf"/></linearGradient></defs><path d="M16 3l11 4v8c0 6.6-4.6 12.3-11 14-6.4-1.7-11-7.4-11-14V7l11-4z" fill="url(#logo-g)" fill-opacity=".16" stroke="url(#logo-g)" stroke-width="2" stroke-linejoin="round"/><path d="M11 16.5l3.5 3.5 7-7" fill="none" stroke="url(#logo-g)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>AgenticRepo<span class="logo-sub">-Auditor</span></span></a>
+      <div class="auth-pitch">
+        <h1>AI code review that has to <span class="grad-text">show its work.</span></h1>
+        <ul class="side-list">
+          <li><i data-icon="scan"></i><span><strong>46 static rules</strong> scan every file in seconds: secrets, injection, unsafe deserialization, CI and Docker.</span></li>
+          <li><i data-icon="bot"></i><span><strong>AI agents</strong> triage the findings and hunt for logic flaws the rules cannot see.</span></li>
+          <li><i data-icon="shieldCheck"></i><span><strong>Every AI claim is verified</strong> against your code before it reaches the report.</span></li>
+        </ul>
+        <a class="btn btn-ghost" href="/r/sample"><i data-icon="eye"></i>Browse a sample report first</a>
+      </div>
+      <p class="faint auth-foot">Open source · MIT · <a href="https://github.com/parthiv-svnit/agentic_repo_auditor" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+    </section>
+
+    <section class="auth-main">
+      <div class="card auth-card" id="auth-card">
+        <div class="tabs auth-tabs" role="tablist" aria-label="Account">
+          <button class="tab" type="button" role="tab" id="tab-signin" aria-controls="auth-form" aria-selected="true" data-mode="signin">Sign in</button>
+          <button class="tab" type="button" role="tab" id="tab-signup" aria-controls="auth-form" aria-selected="false" data-mode="signup">Create account</button>
+        </div>
+        <h2 id="auth-title">Welcome back</h2>
+        <p class="muted" id="auth-subtitle">Sign in to run audits and keep your reports.</p>
+
+        <div class="auth-providers" id="providers"></div>
+        <div class="auth-divider" id="divider"><span>or with email</span></div>
+
+        <form id="auth-form" class="form-stack" novalidate>
+          <div class="field hidden" id="name-field">
+            <label for="name">Name <span class="faint">(optional)</span></label>
+            <input class="input" id="name" name="name" autocomplete="name" maxlength="60">
+          </div>
+          <div class="field">
+            <label for="email">Email</label>
+            <input class="input" id="email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com">
+          </div>
+          <div class="field">
+            <label for="password">Password</label>
+            <div class="password-wrap">
+              <input class="input" id="password" name="password" type="password" autocomplete="current-password" required minlength="8" maxlength="128">
+              <button class="btn btn-ghost btn-sm reveal-btn" type="button" id="reveal" aria-pressed="false" aria-controls="password">Show</button>
+            </div>
+            <span class="hint hidden" id="password-hint">At least 8 characters. Avoid common or repeated passwords.</span>
+          </div>
+          <div id="auth-error" role="alert"></div>
+          <button class="btn btn-primary btn-lg" type="submit" id="submit">Sign in</button>
+        </form>
+        <p class="hint auth-note"><i data-icon="lock"></i>Passwords are stored as scrypt hashes. GitHub sign-in requests no repository access.</p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
