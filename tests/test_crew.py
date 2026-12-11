@@ -48,6 +48,7 @@ def test_retries_rate_limits_using_the_providers_hint(monkeypatch: pytest.Monkey
 def test_every_provider_gets_a_paced_litellm_client(provider: str):
     # CrewAI 1.x would otherwise build its own native client for openai/anthropic/gemini models:
     # not a PacedLLM (no pacing or retries) and, for some providers, an SDK we do not install.
+    # auditor: ignore[secret.hardcoded-credential] test fixture, not a real secret
     config = ProviderConfig.create(provider, api_key="test-key-not-real-0000000000000000")
     llm = CrewReviewer(config)._llm(lambda stage, message: None)
     assert isinstance(llm, PacedLLM) and llm.is_litellm
