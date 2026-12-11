@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-# Images pinned by digest for reproducible builds; Dependabot proposes digest updates weekly.
+# Images pinned by digest for reproducible builds; Dependabot proposes digest updates monthly.
 
 # uv, only to turn uv.lock into a hash-pinned requirements list (never reaches the runtime image)
 FROM ghcr.io/astral-sh/uv:0.13.14@sha256:c27ad011934a5ce853963fef628d402706dac38f6621bf9ccdae416e8fb225e8 AS uv

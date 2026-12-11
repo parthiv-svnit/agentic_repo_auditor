@@ -1,12 +1,12 @@
-# Weekly dependency updates. Minor and patch bumps arrive grouped in one pull request per
-# ecosystem, and CI (tests, self-audit, Docker build) must pass before anything is merged.
+# Monthly dependency updates, grouped into about one pull request per ecosystem, and CI (tests,
+# self-audit, Docker build) must pass before anything is merged. Security updates do not wait for
+# this schedule: Dependabot opens them as soon as an advisory affects a locked version.
 version: 2
 updates:
   - package-ecosystem: uv           # pyproject.toml + uv.lock (cross-platform, hash-pinned)
     directory: /
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
     open-pull-requests-limit: 5
     groups:
       python-minor-and-patch:
@@ -15,8 +15,7 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
     groups:
       github-actions:
         patterns: ["*"]
@@ -24,8 +23,10 @@ updates:
   - package-ecosystem: docker       # the digest-pinned python:3.11-slim and uv images
     directory: /
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
     ignore:
       - dependency-name: python     # stay on Python 3.11 until it is upgraded on purpose
         update-types: [version-update:semver-major, version-update:semver-minor]
+    groups:
+      docker-images:
+        patterns: ["*"]

@@ -487,7 +487,7 @@ A security tool has to be secure itself. Main protections:
 | Data sent to AI | Secrets are redacted and `.env` files are never sent |
 | Abuse | Per-user and global quotas, a bounded job queue, per-IP sign-up limits |
 | Container | Non-root user; the image copies an explicit file allow-list, so `.env` can never be baked in |
-| Supply chain | Dependencies locked with SHA-256 hashes and installed with `--require-hashes`; base image pinned by digest; Dependabot updates all three weekly; the project audits itself in CI and must pass `--fail-on high` |
+| Supply chain | Dependencies locked with SHA-256 hashes and installed with `--require-hashes`; base image pinned by digest; Dependabot updates all three monthly and raises security fixes at once; the project audits itself in CI and must pass `--fail-on high` |
 
 The threat model is in [docs/DESIGN.md](docs/DESIGN.md#6-securing-the-auditor-itself).
 
@@ -563,7 +563,8 @@ tools). `uv.lock` pins every package, including transitive ones, with SHA-256 ha
 platform and Python 3.11+. CI installs with `uv sync --locked`, which fails if the lock is out of
 date, and the Docker build installs the exported lock with `pip --require-hashes`, so production
 gets exactly the tested versions. To change a dependency, edit `pyproject.toml` and run `uv lock`.
-Dependabot proposes updates to the lock, the GitHub Actions and the Docker base image every week.
+Dependabot proposes updates to the lock, the GitHub Actions and the Docker images every month, and
+security fixes as soon as an advisory is published.
 
 The test suite covers every analyzer, the GitHub fetcher (with mocked HTTP), context packing,
 grounding and trust boundaries, scoring, every report format, provider validation, the rate limiter,
