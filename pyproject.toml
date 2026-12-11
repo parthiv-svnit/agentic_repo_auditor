@@ -12,8 +12,8 @@ license = { text = "MIT" }
 dependencies = ["pydantic>=2.7"]  # the static core is dependency-light on purpose
 
 [project.optional-dependencies]
-llm = ["crewai==0.193.2", "python-dotenv>=1.0"]
-web = ["crewai==0.193.2", "python-dotenv>=1.0", "fastapi==0.167.0", "uvicorn==0.52.0"]
+llm = ["crewai==1.15.50", "python-dotenv>=1.0"]
+web = ["crewai==1.15.50", "python-dotenv>=1.0", "fastapi==0.167.0", "uvicorn==0.52.0"]
 
 [project.scripts]
 repo-auditor = "auditor.cli:main"

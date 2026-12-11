@@ -1,7 +1,7 @@
 # Top-level runtime dependencies: web app + AI review. Edit this file, then regenerate the lock:
 #   uv pip compile requirements.in --universal --python-version 3.11 --generate-hashes -o requirements.txt
 # The static-analysis core needs only pydantic (see the extras in pyproject.toml).
-crewai==0.193.2
+crewai==1.15.50
 fastapi==0.167.0
 uvicorn==0.52.0
 pydantic==2.10.0
