@@ -1,4 +1,7 @@
-crewai>=0.100.0
-streamlit==1.42.0
-python-dotenv==1.0.1
+# Runtime dependencies: web app + AI review.
+# The static-analysis core needs only pydantic (see pyproject.toml extras).
+crewai==0.193.2
+fastapi==0.167.0
+uvicorn==0.52.0
 pydantic==2.10.0
+python-dotenv==1.0.1
