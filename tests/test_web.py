@@ -41,6 +41,8 @@ class FakeRunner:
             self.gate.wait(timeout=10)
         if request.target.endswith("/missing"):
             raise IngestError("Repository not found.")
+        if request.ai and request.api_key:
+            progress("agents", "Agents are reviewing")  # where the real pipeline starts spending tokens
         return run_audit(make_repo({"app.py": "import os\nos.system(cmd)\n"}, name="shop"), progress=progress)
 
 
@@ -307,6 +309,37 @@ def test_ai_key_selection_and_quotas(web):
     over = client.post("/api/audits", json={"github_url": REPO_URL, "ai": False}, headers=SAME_ORIGIN)
     assert over.status_code == 429 and "Daily audit limit" in over.json()["detail"]
     assert client.get("/api/me").json()["quota"]["audits_left"] == 0
+
+
+def test_ai_quota_is_charged_only_once_the_agents_start(web):
+    client, _ = web
+    login(client)
+    failed = wait_done(client, start(client, github_url="https://github.com/acme/missing", ai=True))
+    assert failed["status"] == "failed"
+    quota = client.get("/api/me").json()["quota"]
+    assert quota["ai_audits_left"] == 1 and quota["audits_left"] == 3  # the attempt still counts as an audit
+    assert wait_done(client, start(client, ai=True))["status"] == "done"
+    assert client.get("/api/me").json()["quota"]["ai_audits_left"] == 0
+
+
+def test_migration_charges_existing_ai_audits(tmp_path):
+    db = sqlite3.connect(tmp_path / "test.db")
+    db.executescript("""
+        CREATE TABLE users (id INTEGER PRIMARY KEY);
+        CREATE TABLE audits (id TEXT PRIMARY KEY, user_id INTEGER NOT NULL, target TEXT NOT NULL,
+            source TEXT NOT NULL, ai INTEGER NOT NULL, ai_server_key INTEGER NOT NULL, status TEXT NOT NULL,
+            error TEXT, created_at TEXT NOT NULL, finished_at TEXT, risk_level TEXT, security_score INTEGER,
+            quality_score INTEGER, open_findings INTEGER, public INTEGER NOT NULL DEFAULT 0, report TEXT);
+        INSERT INTO users (id) VALUES (1);
+        INSERT INTO audits (id, user_id, target, source, ai, ai_server_key, status, created_at)
+        VALUES ('done-ai', 1, 't', 'github', 1, 1, 'done', '2999-01-01T00:00:00+00:00'),
+               ('failed-ai', 1, 't', 'github', 1, 1, 'failed', '2999-01-01T00:00:00+00:00');
+    """)
+    db.close()
+    store = Store(tmp_path / "test.db")
+    rows = dict(sqlite3.connect(tmp_path / "test.db").execute("SELECT id, ai_used FROM audits").fetchall())
+    assert rows == {"done-ai": 1, "failed-ai": 0}
+    assert store.count_server_ai_recent() == 1
 
 
 def test_one_active_audit_per_user(web):

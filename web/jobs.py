@@ -175,13 +175,26 @@ class JobManager:
         job.emit("cancel", "Cancelling: the audit will stop at its next step...")
         return True
 
+    def _progress(self, job: Job) -> Callable[[str, str], None]:
+        """The job's checkpoint, plus charging the AI quota once the agents actually start."""
+        charged = False
+
+        def progress(stage: str, message: str) -> None:
+            nonlocal charged
+            job.checkpoint(stage, message)  # raises AuditCancelled first if the user cancelled
+            if stage == "agents" and not charged:
+                charged = True
+                self.store.mark_ai_used(job.id)
+
+        return progress
+
     def _run(self, job: Job, request: AuditRequest) -> None:
         job.status = "running"
         try:
             if job.cancel_requested.is_set():  # cancelled while still queued
                 raise AuditCancelled
             self.store.mark_running(job.id)
-            report = self.runner(request, job.checkpoint)
+            report = self.runner(request, self._progress(job))
             self.store.complete_audit(job.id, report)  # inside the try: a DB error must still end the job
             job.finish("done")
         except AuditCancelled:

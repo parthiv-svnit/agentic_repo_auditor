@@ -76,8 +76,15 @@ CREATE INDEX IF NOT EXISTS auth_events_by_key ON auth_events (key, created_at);
 AUDIT_COLUMNS = ("id, user_id, target, source, ai, provider, status, error, created_at, finished_at, risk_level, "
                  "security_score, quality_score, open_findings, public")
 FINISHED = ("done", "failed", "cancelled")
-# Columns added after the first release: (table, column, statement), applied on start-up when missing.
-MIGRATIONS = (("audits", "provider", "ALTER TABLE audits ADD COLUMN provider TEXT"),)
+# Columns added after the first release: (table, column, statements), applied on start-up when missing.
+MIGRATIONS = (
+    ("audits", "provider", ("ALTER TABLE audits ADD COLUMN provider TEXT",)),
+    ("audits", "ai_used", (
+        "ALTER TABLE audits ADD COLUMN ai_used INTEGER NOT NULL DEFAULT 0",
+        # Audits from before the column existed: finished AI audits are assumed to have used the AI.
+        "UPDATE audits SET ai_used = 1 WHERE ai = 1 AND status = 'done'",
+    )),
+)
 KEEP_AUDITS_PER_USER = 50
 
 
@@ -120,10 +127,11 @@ class Store:
         with self._connect() as db:
             db.execute("PRAGMA journal_mode=WAL")
             db.executescript(SCHEMA)
-            for table, column, statement in MIGRATIONS:
+            for table, column, statements in MIGRATIONS:
                 existing = {row["name"] for row in db.execute("SELECT name FROM pragma_table_info(?)", (table,))}
                 if column not in existing:
-                    db.execute(statement)
+                    for statement in statements:
+                        db.execute(statement)
 
     @contextmanager
     def _connect(self) -> Iterator[sqlite3.Connection]:
@@ -288,6 +296,12 @@ class Store:
                 (audit["user_id"], audit["target"], audit["created_at"], audit["id"])).fetchone()
         return dict(row) if row else None
 
+    def mark_ai_used(self, audit_id: str) -> None:
+        """Charge the AI quota. Called when the agents start, so an audit that fails earlier
+        (repository not found, GitHub rate limit, bad upload) costs no AI quota."""
+        with self._connect() as db:
+            db.execute("UPDATE audits SET ai_used = 1 WHERE id = ?", (audit_id,))
+
     def mark_running(self, audit_id: str) -> None:
         with self._connect() as db:
             db.execute("UPDATE audits SET status = 'running' WHERE id = ?", (audit_id,))
@@ -340,15 +354,19 @@ class Store:
             return cursor.rowcount == 1
 
     def count_server_ai_recent(self, hours: int = 24) -> int:
-        """AI audits on the shared key across all users (protects the provider's daily quota)."""
+        """AI audits on the shared key across all users (protects the provider's daily quota).
+
+        Counts audits whose agents started, plus queued or running ones (they may still use it)."""
         with self._connect() as db:
-            return int(db.execute("SELECT COUNT(*) FROM audits WHERE ai_server_key = 1 AND created_at >= ?",
-                                  (_iso(utcnow() - timedelta(hours=hours)),)).fetchone()[0])
+            return int(db.execute(
+                "SELECT COUNT(*) FROM audits WHERE ai_server_key = 1 "
+                "AND (ai_used = 1 OR status IN ('queued', 'running')) AND created_at >= ?",
+                (_iso(utcnow() - timedelta(hours=hours)),)).fetchone()[0])
 
     def count_recent(self, user_id: int, hours: int = 24, server_ai_only: bool = False) -> int:
         since = _iso(utcnow() - timedelta(hours=hours))
         query = "SELECT COUNT(*) FROM audits WHERE user_id = ? AND created_at >= ?"
-        if server_ai_only:
-            query += " AND ai_server_key = 1"
+        if server_ai_only:  # same rule as count_server_ai_recent: failures before the AI stage are free
+            query += " AND ai_server_key = 1 AND (ai_used = 1 OR status IN ('queued', 'running'))"
         with self._connect() as db:
             return int(db.execute(query, (user_id, since)).fetchone()[0])
