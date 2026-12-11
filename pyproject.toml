@@ -14,8 +14,8 @@ dependencies = ["pydantic>=2.7"]  # the static core is dependency-light on purpo
 # LiteLLM is listed directly instead of through crewai[litellm], whose exact pin (1.105.3) caps
 # filelock below the 4.3 security fixes; auditor.crew keeps every model on LiteLLM.
 [project.optional-dependencies]
-llm = ["crewai==1.15.50", "litellm==1.113.2", "python-dotenv>=1.0"]
-web = ["crewai==1.15.50", "litellm==1.113.2", "python-dotenv>=1.0", "fastapi==0.167.0", "uvicorn==0.56.0"]
+llm = ["crewai==1.15.51", "litellm==1.113.2", "python-dotenv>=1.0"]
+web = ["crewai==1.15.51", "litellm==1.113.2", "python-dotenv>=1.0", "fastapi==0.167.0", "uvicorn==0.56.0"]
 
 # Development tools (installed by `uv sync`). All versions are locked, with hashes, in uv.lock.
 [dependency-groups]
