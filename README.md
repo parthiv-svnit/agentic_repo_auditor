@@ -192,7 +192,7 @@ Each of these rules exists because a live run produced exactly that failure. See
 | Front end | Vanilla JavaScript ES modules, HTML, CSS: no framework, no build step |
 | Auth | scrypt password hashing, server-side sessions, GitHub OAuth |
 | Output | Markdown, JSON, SARIF 2.1.0, SVG badges |
-| Quality | pytest (245 tests, over 90% branch coverage), Ruff (including bandit and McCabe rules), self-audit in CI |
+| Quality | pytest (251 tests, over 90% branch coverage), Ruff (including bandit and McCabe rules), self-audit in CI |
 | Deployment | Docker (non-root, multi-stage), Render blueprint, GitHub Actions |
 
 ## Getting started
@@ -542,7 +542,7 @@ web/                        # the website
 ├── badge.py · config.py    # SVG badge · settings from environment variables
 ├── data/sample_report.json # the sample report shown on the site
 └── static/                 # HTML, CSS and ES-module JavaScript (no build step)
-tests/                      # 245 tests: analyzers, GitHub fetch, grounding, web API, auth
+tests/                      # 251 tests: analyzers, GitHub fetch, grounding, web API, auth
 scripts/                    # build_sample_report.py
 docs/                       # DESIGN.md · DEPLOY.md · screenshots
 ```
@@ -552,7 +552,7 @@ docs/                       # DESIGN.md · DEPLOY.md · screenshots
 ```bash
 uv sync --extra web                               # runtime + dev tools, exactly as locked
 uv run ruff check .                               # lint, including bandit security (S) and complexity (C90) rules
-uv run pytest                                     # 245 tests, no network or API keys needed
+uv run pytest                                     # 251 tests, no network or API keys needed
 uv run pytest --cov                               # with branch coverage (CI fails below 90%)
 uv run python -m auditor scan . --fail-on high    # the project must pass its own audit
 ```

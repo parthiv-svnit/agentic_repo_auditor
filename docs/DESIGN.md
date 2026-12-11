@@ -159,7 +159,8 @@ answer against the Pydantic model and, on failure, makes CrewAI re-prompt the ag
 validation error (one self-correction attempt). Reasons:
 - CrewAI's fallback converter spends extra, hidden LLM calls, which is expensive on an 8K
   tokens-per-minute budget;
-- in CrewAI 0.193 that converter crashes on `str | None` fields;
+- in CrewAI 0.193, the version the project started on, that converter crashed on `str | None`
+  fields, and a guardrail keeps the output contract independent of such converter changes;
 - schemas are forgiving (`"High"` becomes `high`, `"12-15"` becomes `12`, `"false positive"` becomes
   `false_positive`, oversized lists are truncated), so near-misses are normalised instead of retried.
 
@@ -185,6 +186,12 @@ one high 82, one medium 92.
   `450ms`). Waits over 90s mean a daily quota is exhausted, so the call fails fast. Transient
   5xx and connection errors back off exponentially (2s, 4s, 8s).
 - Clock and sleep are injected, so the timing logic is unit-tested without waiting.
+- Both live in `PacedLLM`, a subclass of CrewAI's `LLM`. Since CrewAI 1.x, `LLM(...)` is a factory
+  that returns its own native SDK client for `openai/`, `anthropic/` and `gemini/` models: a
+  different class, which would silently drop the pacing and retries (and need SDKs the project does
+  not install). `PacedLLM` reports no native provider, so every model stays on LiteLLM, and a
+  parametrized test checks this for each provider. The upgrade's full test suite passed without it;
+  only probing every provider found the gap.
 
 ### 4.9 Graceful degradation
 

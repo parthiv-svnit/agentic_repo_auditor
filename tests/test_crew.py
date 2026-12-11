@@ -11,7 +11,7 @@ from crewai.tasks.task_output import TaskOutput  # noqa: E402
 
 from auditor import crew  # noqa: E402
 from auditor.crew import CrewReviewer, PacedLLM, _extract_model, _json_task, schema_guardrail  # noqa: E402
-from auditor.llm import ProviderConfig  # noqa: E402
+from auditor.llm import PROVIDERS, ProviderConfig  # noqa: E402
 from auditor.ratelimit import TokenRateLimiter  # noqa: E402
 from auditor.review import QualityReview  # noqa: E402
 
@@ -42,6 +42,15 @@ def test_retries_rate_limits_using_the_providers_hint(monkeypatch: pytest.Monkey
     assert paced(messages=messages).call([{"role": "user", "content": "hi"}]) == "ok"
     assert len(calls) == 3 and sleeps == [3.0, 3.0]
     assert all("rate limit hit; retrying in 3s" in m for m in messages)
+
+
+@pytest.mark.parametrize("provider", sorted(PROVIDERS))
+def test_every_provider_gets_a_paced_litellm_client(provider: str):
+    # CrewAI 1.x would otherwise build its own native client for openai/anthropic/gemini models:
+    # not a PacedLLM (no pacing or retries) and, for some providers, an SDK we do not install.
+    config = ProviderConfig.create(provider, api_key="test-key-not-real-0000000000000000")
+    llm = CrewReviewer(config)._llm(lambda stage, message: None)
+    assert isinstance(llm, PacedLLM) and llm.is_litellm
 
 
 def test_retries_transient_connection_errors(monkeypatch: pytest.MonkeyPatch):

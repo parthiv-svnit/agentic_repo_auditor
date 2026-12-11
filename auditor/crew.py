@@ -58,7 +58,19 @@ MAX_RETRIES = 3
 
 
 class PacedLLM(LLM):
-    """``crewai.LLM`` plus client-side TPM pacing and retries (rate limits, transient errors)."""
+    """``crewai.LLM`` plus client-side TPM pacing and retries (rate limits, transient errors).
+
+    Always served by LiteLLM. ``LLM(...)`` in CrewAI 1.x is a factory: for some model prefixes
+    (``openai/``, ``anthropic/``, ``gemini/``, OpenAI-compatible URLs) it returns one of its own
+    native SDK clients instead, which is another class, so pacing and retries would be silently
+    skipped, and Gemini and Anthropic would need SDKs this project does not install. Reporting
+    no native provider keeps every model in ``auditor.llm.PROVIDERS`` on LiteLLM, which routes
+    by prefix (see the SSRF notes in docs/DESIGN.md). ``test_crew.py`` checks each provider.
+    """
+
+    @classmethod
+    def _get_native_provider(cls, provider: str) -> None:
+        return None
 
     def __init__(self, *, limiter: TokenRateLimiter | None, notify: Callable[[str], None],
                  reserve_output_tokens: int, **kwargs: Any) -> None:
@@ -92,7 +104,7 @@ def schema_guardrail(model: type[BaseModel]) -> Callable[[TaskOutput], Any]:
     On failure CrewAI re-prompts the agent with the validation error so it can
     correct itself (bounded by ``guardrail_max_retries``). This replaces
     ``output_pydantic``, whose fallback converter spends extra hidden LLM calls
-    and, in CrewAI 0.193, crashes on ``X | None`` fields. It must be a plain
+    and, in CrewAI 0.193, crashed on ``X | None`` fields. It must be a plain
     function: CrewAI inspects its source and signature.
     """
 
