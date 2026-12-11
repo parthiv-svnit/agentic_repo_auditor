@@ -1,0 +1,20 @@
+# One-click deploy on Render: https://render.com/deploy?repo=<your fork URL>
+services:
+  - type: web
+    name: agentic-repo-auditor
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      - key: AUDITOR_MAX_WORKERS  # the free plan has 512 MB of RAM
+        value: "1"
+      - key: PUBLIC_URL           # e.g. https://agentic-repo-auditor.onrender.com
+        sync: false
+      - key: GITHUB_CLIENT_ID     # optional: email and guest sign-in work without it
+        sync: false
+      - key: GITHUB_CLIENT_SECRET
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GITHUB_TOKEN         # optional: higher GitHub API limits for signed-out fallbacks
+        sync: false

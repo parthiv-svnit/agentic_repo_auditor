@@ -1,21 +1,86 @@
-name: Continuous Integration
+name: CI
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   pull_request:
-    branches: [ main ]
+    branches: [main]
+
+permissions:
+  contents: read
 
 jobs:
-  lint-and-validate:
+  test:
+    name: Lint & test (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+      - name: Lint (ruff, including McCabe complexity and bandit rules)
+        run: ruff check .
+      - name: Test
+        run: pytest
+
+  core-only:
+    name: Static core needs only pydantic
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v4
-    - name: Set up Python Environment
-      uses: actions/setup-python@v5
-      with:
-        python-version: '3.11'
-    - name: Verify Requirements Syntax
-      run: |
-        python -m pip install --upgrade pip
-        pip install -r requirements.txt
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install the minimal dependency set
+        run: pip install pydantic pytest
+      - name: Test (CrewAI / web tests skip themselves)
+        run: pytest
+
+  self-audit:
+    name: Self-audit (dogfooding)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write  # upload SARIF to code scanning
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install pydantic
+      - name: Audit this repository (fails on any open high/critical finding)
+        run: python -m auditor scan . --format sarif --output auditor.sarif --fail-on high
+      - name: Upload results to GitHub code scanning
+        if: always() && github.event_name == 'push' && hashFiles('auditor.sarif') != ''
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: auditor.sarif
+          category: agentic-repo-auditor
+
+  docker:
+    name: Docker image builds and becomes healthy
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build
+        run: docker build -t agentic-repo-auditor:ci .
+      - name: Smoke test
+        run: |
+          docker run -d --name auditor -p 8000:8000 agentic-repo-auditor:ci
+          for _ in $(seq 1 30); do
+            if curl -fsS http://localhost:8000/healthz && curl -fsS -o /dev/null http://localhost:8000/; then exit 0; fi
+            sleep 2
+          done
+          docker logs auditor
+          exit 1
