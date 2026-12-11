@@ -13,7 +13,7 @@ dependencies = ["pydantic>=2.7"]  # the static core is dependency-light on purpo
 
 [project.optional-dependencies]
 llm = ["crewai==0.193.2", "python-dotenv>=1.0"]
-web = ["crewai==0.193.2", "python-dotenv>=1.0", "fastapi==0.167.0", "uvicorn==0.52.0"]
+web = ["crewai==0.193.2", "python-dotenv>=1.0", "fastapi==0.167.0", "uvicorn==0.56.0"]
 
 # Development tools (installed by `uv sync`). All versions are locked, with hashes, in uv.lock.
 [dependency-groups]
