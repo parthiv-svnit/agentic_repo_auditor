@@ -39,6 +39,8 @@ def _parser() -> argparse.ArgumentParser:
     scan.add_argument("--fail-on", choices=[s.value for s in Severity] + ["none"], default="none",
                       help="exit with status 1 if an open finding has at least this severity")
     scan.add_argument("-q", "--quiet", action="store_true", help="no progress output on stderr")
+    scan.add_argument("--no-suppress", action="store_true",
+                      help="ignore `auditor: ignore` comments and report every finding")
     return parser
 
 
@@ -75,7 +77,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         provider = _provider(args)
         repo = load_target(args.target, allowed_roots=allowed_roots_from_env())
-        report = run_audit(repo, provider, progress=progress)
+        report = run_audit(repo, provider, progress=progress, honor_suppressions=not args.no_suppress)
     except ValueError as exc:  # IngestError and configuration problems
         print(f"error: {exc}", file=sys.stderr)
         return 2

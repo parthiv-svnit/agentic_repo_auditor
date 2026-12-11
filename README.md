@@ -5,7 +5,7 @@
 [![FastAPI](https://img.shields.io/badge/web-FastAPI-009688.svg)](https://fastapi.tiangolo.com)
 [![CrewAI](https://img.shields.io/badge/agents-CrewAI-orange.svg)](https://crewai.com)
 [![SARIF 2.1.0](https://img.shields.io/badge/output-SARIF%202.1.0-6f42c1.svg)](https://docs.github.com/en/code-security/code-scanning/integrating-with-code-scanning/sarif-support-for-code-scanning)
-[![Tests: 230](https://img.shields.io/badge/tests-230%20passing-brightgreen.svg)](tests)
+[![Tests: 242](https://img.shields.io/badge/tests-242%20passing-brightgreen.svg)](tests)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 **AI code review that has to show its work.**
@@ -86,6 +86,8 @@ The full reasoning, trade-offs and lessons learned are in [docs/DESIGN.md](docs/
 - **Deterministic scoring**: security and quality scores (0-100) with letter grades and a risk level,
   computed from verified findings only.
 - **Exports**: Markdown, JSON and **SARIF 2.1.0**.
+- **Inline suppressions** (`# auditor: ignore[rule-id]`) that a repository cannot abuse to hide
+  problems: suppressed findings stay visible, and critical ones cannot be suppressed.
 
 ### AI review
 - **Three CrewAI agents**: a Principal Architect (design and reliability), an AppSec Lead (triage
@@ -190,7 +192,7 @@ Each of these rules exists because a live run produced exactly that failure. See
 | Front end | Vanilla JavaScript ES modules, HTML, CSS: no framework, no build step |
 | Auth | scrypt password hashing, server-side sessions, GitHub OAuth |
 | Output | Markdown, JSON, SARIF 2.1.0, SVG badges |
-| Quality | pytest (230 tests), Ruff (including bandit and McCabe rules), self-audit in CI |
+| Quality | pytest (242 tests), Ruff (including bandit and McCabe rules), self-audit in CI |
 | Deployment | Docker (non-root, multi-stage), Render blueprint, GitHub Actions |
 
 ## Getting started
@@ -290,8 +292,30 @@ python -m auditor scan . --format sarif -o audit.sarif --fail-on high   # CI gat
 | `-o`, `--output` | Write the report to a file instead of stdout |
 | `--fail-on` | Exit with status 1 if an open finding is at least this severe (`critical`, `high`, `medium`, `low`, `info`, `none`) |
 | `-q`, `--quiet` | No progress output |
+| `--no-suppress` | Ignore `auditor: ignore` comments and report every finding |
 
 Exit codes: `0` passed, `1` findings at or above `--fail-on`, `2` invalid input or configuration.
+
+### Suppressing a finding
+
+When a finding is a deliberate, reviewed choice, mark it in the code with a comment, in any comment
+syntax (`#`, `//`, `/* */`, `<!-- -->`):
+
+```python
+digest = hashlib.md5(data).hexdigest()  # auditor: ignore[py.weak-hash] cache key, not security
+
+# auditor: ignore[py.subprocess-shell, py.os-command]
+subprocess.run(FIXED_COMMAND, shell=True)
+
+legacy_call()  # auditor: ignore   (no list: every rule on this line)
+```
+
+- The comment applies to its own line, or to the next line when it is on a line of its own.
+- Rule IDs come from the [rule catalog](#rule-catalog) and accept `*` wildcards (`secret.*`).
+- Suppressed findings leave the scores, the `--fail-on` gate and SARIF, but they **stay listed in
+  the report** (in the Audit trail tab on the website), so a repository cannot quietly hide
+  problems from someone auditing it.
+- **Critical findings cannot be suppressed.** Use `--no-suppress` to ignore every comment.
 
 ## Using it in CI (GitHub Actions)
 
@@ -520,7 +544,7 @@ web/                        # the website
 ├── badge.py · config.py    # SVG badge · settings from environment variables
 ├── data/sample_report.json # the sample report shown on the site
 └── static/                 # HTML, CSS and ES-module JavaScript (no build step)
-tests/                      # 230 tests: analyzers, GitHub fetch, grounding, web API, auth
+tests/                      # 242 tests: analyzers, GitHub fetch, grounding, web API, auth
 scripts/                    # build_sample_report.py
 docs/                       # DESIGN.md · DEPLOY.md · screenshots
 ```
@@ -530,7 +554,7 @@ docs/                       # DESIGN.md · DEPLOY.md · screenshots
 ```bash
 pip install -r requirements-dev.txt
 ruff check .                               # lint, including bandit security (S) and complexity (C90) rules
-pytest                                     # 230 tests, no network or API keys needed
+pytest                                     # 242 tests, no network or API keys needed
 python -m auditor scan . --fail-on high    # the project must pass its own audit
 ```
 

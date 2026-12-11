@@ -236,7 +236,12 @@ function findingElement(f, gh, isNew) {
 function findingsPanel(report, newIds) {
   const gh = githubRepo(report.origin);
   const active = report.findings.filter((f) => f.status === "open");
-  if (!active.length) return h("div", { class: "callout callout-ok" }, icon("shieldCheck"), "No open findings.");
+  const suppressedCount = report.findings.filter((f) => f.status === "suppressed").length;
+  const suppressedNote = suppressedCount ? h("p", { class: "faint" }, `${suppressedCount} finding(s) suppressed by `
+    + "auditor: ignore comments are listed in the Audit trail tab.") : null;
+  if (!active.length) {
+    return h("div", {}, h("div", { class: "callout callout-ok" }, icon("shieldCheck"), "No open findings."), suppressedNote);
+  }
   const counts = Object.fromEntries(SEVERITIES.map((s) => [s, active.filter((f) => f.severity === s).length]));
   const state = { severities: new Set(SEVERITIES), category: "all", source: "all", query: "" };
   const items = active.map((f) => ({ f, el: findingElement(f, gh, newIds.has(f.id)),
@@ -285,7 +290,8 @@ function findingsPanel(report, newIds) {
     category.value = "all"; source.value = "all"; search.value = ""; apply();
   } });
   apply();
-  return h("div", {}, h("div", { class: "filters" }, chips, category, source, search, status, reset), list, empty);
+  return h("div", {}, h("div", { class: "filters" }, chips, category, source, search, status, reset), list, empty,
+    suppressedNote);
 }
 
 // ---------------------------------------------------------------- audit trail & metrics
@@ -350,6 +356,15 @@ function trailPanel(report) {
       h("p", { class: "faint" }, "Claims whose quoted evidence was not found in the code. They never reach scores, the summary or SARIF."),
       table(["Claim", "Cited location", "Reason", "Quoted evidence"], rejected.map((f) => [f.title, { mono: `${f.file}:${f.line}` },
         f.triage_note || "", { mono: f.evidence || "-" }])));
+  }
+  const suppressed = findings.filter((f) => f.status === "suppressed");
+  if (suppressed.length) {
+    parts.push(
+      h("h3", { class: "section-title" }, `Suppressed in source (${suppressed.length})`),
+      h("p", { class: "faint" }, "Marked with an auditor: ignore comment in the code. Shown here so the repository cannot "
+        + "hide problems from you; excluded from scores and SARIF. Critical findings cannot be suppressed."),
+      table(["ID", "Finding", "Location", "Comment"], suppressed.map((f) => [f.id, f.title, { mono: `${f.file}:${f.line}` },
+        { mono: (f.triage_note || "").replace(/^Suppressed in source: /, "") }])));
   }
   if (report.timings.length) {
     parts.push(h("h3", { class: "section-title" }, "Time per stage"),

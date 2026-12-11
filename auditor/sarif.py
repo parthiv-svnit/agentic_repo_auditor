@@ -84,7 +84,9 @@ def to_sarif(report: AuditReport) -> dict[str, Any]:
     index: dict[str, int] = {}
     results = []
     for finding in report.findings:
-        if finding.status == Status.UNVERIFIED:
+        # Rejected claims are not findings; suppressed ones are left out like Bandit's `# nosec`,
+        # so their code-scanning alerts close. Both stay visible in the JSON and Markdown reports.
+        if finding.status in (Status.UNVERIFIED, Status.SUPPRESSED):
             continue
         if finding.rule_id not in index:
             index[finding.rule_id] = len(rules)

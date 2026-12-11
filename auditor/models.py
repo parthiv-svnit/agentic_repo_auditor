@@ -8,6 +8,7 @@ without re-running an audit.
 from __future__ import annotations
 
 import hashlib
+import re
 from datetime import datetime
 from enum import StrEnum
 from typing import Literal
@@ -61,10 +62,15 @@ class Source(StrEnum):
     LLM = "llm"  # reported by an agent and verified against the source
 
 
+# An `auditor: ignore` comment with its comment token, removed before fingerprinting (see suppress.py).
+_SUPPRESSION_COMMENT = re.compile(r"\s*(?:#|//|/\*|<!--|--|;)?\s*auditor:\s*ignore[^\n]*", re.IGNORECASE)
+
+
 class Status(StrEnum):
     OPEN = "open"
     FALSE_POSITIVE = "false_positive"  # static finding dismissed by triage
     UNVERIFIED = "unverified"  # LLM claim rejected by the grounding check
+    SUPPRESSED = "suppressed"  # silenced by an `auditor: ignore` comment in the source
 
 
 Confidence = Literal["high", "medium", "low"]
@@ -97,7 +103,8 @@ class Finding(BaseModel):
         """Location-independent identity used to dedupe and to track a finding
         across runs (SARIF partialFingerprints). Line numbers are excluded on
         purpose so that adding code above a finding does not change it."""
-        basis = f"{self.rule_id}|{self.file}|{' '.join(self.evidence.split())}"
+        evidence = _SUPPRESSION_COMMENT.sub("", self.evidence)  # adding `auditor: ignore` keeps the identity
+        basis = f"{self.rule_id}|{self.file}|{' '.join(evidence.split())}"
         return hashlib.sha256(basis.encode()).hexdigest()[:16]
 
     @property

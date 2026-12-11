@@ -40,6 +40,7 @@ from auditor.review import (
     SummaryRequest,
 )
 from auditor.scoring import build_scorecard, rule_based_summary
+from auditor.suppress import apply_suppressions
 
 
 def _noop(stage: str, message: str) -> None:
@@ -76,8 +77,8 @@ def make_reviewer(config: ProviderConfig) -> Reviewer:
 
 
 def _triage_candidates(static: StaticResult, context: LLMContext) -> list[Finding]:
-    """Security findings whose code the model will actually see."""
-    visible = [f for f in static.findings if f.category == Category.SECURITY
+    """Open security findings whose code the model will actually see."""
+    visible = [f for f in static.findings if f.is_active and f.category == Category.SECURITY
                and f.file in context.files and context.files[f.file].shows(f.line, slack=2)]
     return visible[:MAX_TRIAGE]
 
@@ -175,6 +176,22 @@ def _static_stage(repo: Repository, timer: _Timer, progress: ProgressFn) -> Stat
     return static
 
 
+class _Suppressions:
+    """Applies `auditor: ignore` comments to static findings, then to agent findings."""
+
+    def __init__(self, repo: Repository, enabled: bool) -> None:
+        self.sources = {f.path: f.content for f in repo.files} if enabled else {}
+        self.count = 0
+
+    def apply(self, findings: list[Finding]) -> None:
+        self.count += apply_suppressions(findings, self.sources)  # idempotent: safe to run twice
+
+    def announce(self, progress: ProgressFn) -> None:
+        if self.count:
+            progress("static", f"{self.count} finding(s) suppressed by `auditor: ignore` comments "
+                               "(kept in the report, excluded from scores)")
+
+
 class _StaticOnly:
     """Null-object stand-in for _LLMStage, so run_audit has no `if llm` branches."""
 
@@ -190,11 +207,15 @@ class _StaticOnly:
 
 
 def run_audit(repo: Repository, provider: ProviderConfig | None = None, *, reviewer: Reviewer | None = None,
-              progress: ProgressFn | None = None) -> AuditReport:
-    """Audit a loaded repository. With neither `provider` nor `reviewer`, runs static-only."""
+              progress: ProgressFn | None = None, honor_suppressions: bool = True) -> AuditReport:
+    """Audit a loaded repository. With neither `provider` nor `reviewer`, runs static-only.
+
+    `honor_suppressions=False` ignores `auditor: ignore` comments (the CLI's --no-suppress)."""
     progress = progress or _noop
     timer = _Timer()
     static = _static_stage(repo, timer, progress)
+    suppressions = _Suppressions(repo, honor_suppressions)
+    suppressions.apply(static.findings)  # before triage, so suppressed findings are never sent to the agents
 
     if reviewer is None and provider is not None:
         reviewer = make_reviewer(provider)
@@ -202,6 +223,8 @@ def run_audit(repo: Repository, provider: ProviderConfig | None = None, *, revie
     stage: _LLMStage | _StaticOnly = _LLMStage(reviewer, budget) if reviewer else _StaticOnly()
 
     findings = stage.run(repo, static, timer, progress)
+    suppressions.apply(findings)  # agent findings on suppressed lines
+    suppressions.announce(progress)
     scorecard = build_scorecard(findings, static.metrics)
     summary = stage.summarize(repo, findings, scorecard, static.metrics.total_loc, timer, progress) \
         or rule_based_summary(findings, scorecard, len(repo.files), stage.strengths)

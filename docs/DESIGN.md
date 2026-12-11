@@ -192,6 +192,24 @@ Every LLM step is optional. If the review fails, the report contains the full st
 secret-free error message. If only the summary fails, a deterministic summary is generated. A
 partial audit is more useful than an exception.
 
+### 4.10 Inline suppressions without a loophole
+
+`# auditor: ignore[rule-id]` on a line (or on a comment line just above it) silences a finding,
+like Bandit's `# nosec` or Semgrep's `nosemgrep`. Every real scanner needs this, or teams stop
+reading its output.
+
+The catch is the same one as with the agents: the audited code writes these comments, so a
+repository could hide its own problems from someone auditing it. The design treats suppressions
+as a claim, not a command:
+
+- suppressed findings stay in the report (status `suppressed`, with the comment as the
+  justification) and leave only the scores, the CI gate and SARIF;
+- CRITICAL findings cannot be suppressed at all;
+- `--no-suppress` ignores every comment, like Bandit's `--ignore-nosec`;
+- suppressed static findings are never sent to the agents, saving tokens;
+- the comment is excluded from the fingerprint, so suppressing a finding keeps its identity
+  and the comparison with the previous audit does not count it as "fixed".
+
 ## Lessons from live runs
 
 These came from running the pipeline against Groq during development. Each one changed the design.
@@ -263,6 +281,7 @@ The auditor processes untrusted code, so it is an attack surface:
 | Open redirect after login | `next` is accepted only as a same-site path (`/x`, never `//host` or `https://...`) |
 | Guest-account abuse | Sign-ups and guest sessions capped per IP per day, plus a global daily cap on the shared AI key |
 | SSRF through a user-chosen model | LiteLLM picks the backend from the model prefix, so "OpenAI" plus model `ollama/x` would make the server call its own network. Models must keep their provider's prefix, base URLs are never accepted from the web, and Ollama is CLI-only |
+| A repository hiding its own findings with `auditor: ignore` comments | Suppressed findings stay visible in the report, CRITICAL findings cannot be suppressed, and `--no-suppress` ignores all comments |
 | The site as a stolen-key checker | Key tests require sign-in and are limited to 10 per hour per account |
 | Leaking users' own API keys | Keys travel only with the request that uses them, live in memory for that audit, and are never written to disk or logs (`repr=False`). "Remember on this device" is opt-in browser storage, protected by the strict CSP |
 | Abuse of the shared AI budget | Per-user daily quotas, one active audit per user, a bounded global queue (409/503 beyond it) |

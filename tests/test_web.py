@@ -47,6 +47,7 @@ class FakeRunner:
 
 
 def build(tmp_path: Path, **overrides) -> tuple[TestClient, FakeRunner]:
+    # auditor: ignore[secret.hardcoded-credential] test fixture, not a real secret
     settings = Settings(db_path=tmp_path / "test.db", groq_api_key="server-key",
                         daily_audits=4, daily_ai_audits=1, max_workers=1, max_upload_mb=1)
     settings = Settings(**{**settings.__dict__, **overrides})
@@ -176,6 +177,7 @@ def test_failed_logins_are_throttled(web):
     client.post("/auth/logout", headers=SAME_ORIGIN)
     attacker = TestClient(client.app)
     for _ in range(5):
+        # auditor: ignore[secret.hardcoded-credential] test fixture, not a real secret
         assert signin(attacker, password="guess-number-x").status_code == 401
     blocked = signin(attacker)  # even the right password is refused during the lockout
     assert blocked.status_code == 429 and "15 minutes" in blocked.json()["detail"]
@@ -208,12 +210,14 @@ def test_password_change_signs_out_other_sessions(web):
     laptop = TestClient(client.app)
     signin(laptop)
     change = client.post("/api/account/password", headers=SAME_ORIGIN,
+                         # auditor: ignore[secret.hardcoded-credential] test fixture, not a real secret
                          json={"current_password": "correct-horse-42", "new_password": "new-secret-pass-7"})
     assert change.status_code == 204
     assert client.get("/api/me").json()["user"] is not None  # this session survives
     assert laptop.get("/api/me").json()["user"] is None  # the other one is revoked
     assert signin(TestClient(client.app), password="new-secret-pass-7").status_code == 200
     bad = client.post("/api/account/password", headers=SAME_ORIGIN,
+                      # auditor: ignore[secret.hardcoded-credential] test fixture, not a real secret
                       json={"current_password": "wrong", "new_password": "another-pass-9"})
     assert bad.status_code == 400 and "current password" in bad.json()["detail"]
 
@@ -301,6 +305,7 @@ def test_ai_key_selection_and_quotas(web):
     assert runner.requests[-1].api_key == "server-key" and runner.requests[-1].server_key
     limited = client.post("/api/audits", json={"github_url": REPO_URL, "ai": True}, headers=SAME_ORIGIN)
     assert limited.status_code == 429 and "your own API key" in limited.json()["detail"]
+    # auditor: ignore[secret.hardcoded-credential] test fixture, not a real secret
     wait_done(client, start(client, ai=True, api_key="gsk_mine_12345"))  # own key: no shared quota
     assert runner.requests[-1].api_key == "gsk_mine_12345" and not runner.requests[-1].server_key
     wait_done(client, start(client, ai=False))
@@ -483,6 +488,7 @@ def test_provider_catalogue_lists_key_links(web):
 def test_own_keys_for_other_providers(web):
     client, runner = web
     login(client)
+    # auditor: ignore[secret.hardcoded-credential] test fixture, not a real secret
     wait_done(client, start(client, ai=True, provider="anthropic", api_key="sk-ant-test-123456",
                             model="anthropic/claude-haiku-5-5"))
     request = runner.requests[-1]
@@ -497,8 +503,10 @@ def test_own_keys_for_other_providers(web):
 
 @pytest.mark.parametrize(("body", "message"), [
     ({"provider": "ollama", "api_key": "x" * 12}, "supported AI providers"),  # local-only provider
+    # auditor: ignore[secret.hardcoded-credential] test fixture, not a real secret
     ({"provider": "openai", "api_key": "sk-test-1234", "model": "ollama/llama3"}, "start with 'openai/'"),  # SSRF
     ({"provider": "gemini", "api_key": "has spaces in it"}, "does not look valid"),
+    # auditor: ignore[secret.hardcoded-credential] test fixture, not a real secret
     ({"provider": "groq", "api_key": "gsk_ok_123456", "model": "groq/../../etc"}, "not valid"),
 ])
 def test_provider_choices_are_validated(web, body, message):
@@ -514,6 +522,7 @@ def test_key_testing_is_rate_limited(web, monkeypatch):
     login(client)
     seen = []
     monkeypatch.setattr("web.api.verify_credentials", lambda config: seen.append(config.model) or "ok")
+    # auditor: ignore[secret.hardcoded-credential] test fixture, not a real secret
     body = {"provider": "gemini", "api_key": "AIza-test-123456"}
     first = client.post("/api/providers/test", json=body, headers=SAME_ORIGIN)
     assert first.json() == {"status": "ok", "provider": "Google Gemini", "model": "gemini/gemini-2.5-flash"}
@@ -531,6 +540,7 @@ def test_bad_keys_get_a_friendly_message(web, monkeypatch):
         raise ValueError("Google Gemini rejected this API key. Check that it is complete and active.")
 
     monkeypatch.setattr("web.api.verify_credentials", reject)
+    # auditor: ignore[secret.hardcoded-credential] test fixture, not a real secret
     response = client.post("/api/providers/test", json={"provider": "gemini", "api_key": "AIza-wrong-1234"},
                            headers=SAME_ORIGIN)
     assert response.status_code == 400 and "rejected this API key" in response.json()["detail"]
@@ -540,6 +550,7 @@ def test_uploads_accept_provider_headers(web):
     client, runner = web
     login(client)
     headers = {**SAME_ORIGIN, "Content-Type": "application/zip", "X-Filename": "p.zip", "X-Provider": "openrouter",
+               # auditor: ignore[secret.hardcoded-credential] test fixture, not a real secret
                "X-Api-Key": "sk-or-test-123456", "X-Model": "openrouter/meta-llama/llama-3.3-70b-instruct:free"}
     accepted = client.post("/api/audits/upload", content=zip_bytes({"a.py": b"x = 1\n"}), headers=headers)
     assert accepted.status_code == 202

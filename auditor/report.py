@@ -124,16 +124,26 @@ def _table(title: str, intro: str, header: list[str], rows: list[list[str]]) -> 
     return out + ["| " + " | ".join(row) + " |" for row in rows]
 
 
+def _with_status(report: AuditReport, status: Status) -> list[Finding]:
+    return [f for f in report.findings if f.status == status]
+
+
 def _appendix(report: AuditReport) -> list[str]:
     hotspots = [[f"`{h.name}`", f"`{h.file}:{h.line}`", str(h.complexity), str(h.length), str(h.max_nesting)]
                 for h in report.metrics.hotspots[:10]]
     dismissed = [[f.id, _cell(f.title), f"`{f.file}:{f.line}`", _cell(f.triage_note or "")]
-                 for f in report.findings if f.status == Status.FALSE_POSITIVE]
+                 for f in _with_status(report, Status.FALSE_POSITIVE)]
     rejected = [[_cell(f.title), f"`{_cell(f.file)}:{f.line}`", _cell(f.triage_note or "")]
-                for f in report.findings if f.status == Status.UNVERIFIED]
+                for f in _with_status(report, Status.UNVERIFIED)]
+    suppressed = [[f.id, _cell(f.title), f"`{f.file}:{f.line}`",
+                   _cell((f.triage_note or "").removeprefix("Suppressed in source: "))]
+                  for f in _with_status(report, Status.SUPPRESSED)]
     return (
         _table("Complexity hotspots", "", ["Function", "Location", "Complexity", "Lines", "Nesting"], hotspots)
         + _table("Dismissed by triage", "", ["ID", "Finding", "Location", "Rationale"], dismissed)
+        + _table("Suppressed in source",
+                 "Marked with an `auditor: ignore` comment, so excluded from scores and the CI gate. "
+                 "Critical findings cannot be suppressed.", ["ID", "Finding", "Location", "Comment"], suppressed)
         + _table("Rejected agent claims (failed grounding)",
                  "Reported by an agent but not found in the source code, so excluded from scores and the summary.",
                  ["Claim", "Cited location", "Reason"], rejected)
