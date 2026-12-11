@@ -11,6 +11,13 @@ updates:
     groups:
       python-minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # CrewAI caps these (pydantic <2.13, httpx ~=0.28), so newer versions cannot resolve and each
+      # attempt fails. Remove these lines when CrewAI lifts the caps.
+      - dependency-name: pydantic
+        versions: [">=2.13"]
+      - dependency-name: httpx
+        versions: [">=0.29"]
 
   - package-ecosystem: github-actions
     directory: /
