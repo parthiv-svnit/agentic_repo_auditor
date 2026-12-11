@@ -19,23 +19,21 @@ jobs:
         python-version: ["3.11", "3.13"]
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
+      - uses: astral-sh/setup-uv@v10
         with:
+          version: "0.13.14"
           python-version: ${{ matrix.python-version }}
-          cache: pip
-          cache-dependency-path: requirements*.txt
-      - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements-dev.txt
+          enable-cache: true
+      - name: Install the locked dependencies (fails if uv.lock is out of date with pyproject.toml)
+        run: uv sync --locked --extra web
       - name: Lint (ruff, including McCabe complexity and bandit rules)
-        run: ruff check .
+        run: uv run ruff check .
       - name: Test with coverage (fails below the threshold in pyproject.toml)
-        run: pytest --cov --cov-report=term-missing:skip-covered --cov-report=json
+        run: uv run pytest --cov --cov-report=term-missing:skip-covered --cov-report=json
       - name: Coverage summary
         if: always() && hashFiles('coverage.json') != ''
         run: >-
-          python -c "import json; t = json.load(open('coverage.json'))['totals'];
+          uv run --no-sync python -c "import json; t = json.load(open('coverage.json'))['totals'];
           print(f\"### Coverage: {t['percent_covered']:.1f}% ({t['covered_lines']}/{t['num_statements']} lines,
           {t['covered_branches']}/{t['num_branches']} branches)\")" >> "$GITHUB_STEP_SUMMARY"
       - name: Keep the coverage report for the badge

@@ -1,6 +1,9 @@
 # syntax=docker/dockerfile:1
 
-# Base image pinned by digest for reproducible builds; Dependabot proposes digest updates weekly.
+# Images pinned by digest for reproducible builds; Dependabot proposes digest updates weekly.
+
+# uv, only to turn uv.lock into a hash-pinned requirements list (never reaches the runtime image)
+FROM ghcr.io/astral-sh/uv:0.13.14@sha256:c27ad011934a5ce853963fef628d402706dac38f6621bf9ccdae416e8fb225e8 AS uv
 
 # ---- build stage: compilers stay here and never reach the runtime image
 FROM python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34 AS builder
@@ -10,10 +13,13 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 RUN python -m venv /opt/venv
 ENV PATH="/opt/venv/bin:$PATH"
-# requirements.txt is a lock file: every package, direct or transitive, pinned with its hashes,
-# so each build installs exactly the tested versions and rejects tampered downloads.
-COPY requirements.txt .
-RUN pip install --require-hashes -r requirements.txt
+# uv.lock pins every package, direct or transitive, with its hashes. Export the web extra and
+# install it in hash-checking mode: each build gets exactly the tested versions and a tampered
+# download fails the build.
+COPY --from=uv /uv /usr/local/bin/uv
+COPY pyproject.toml uv.lock ./
+RUN uv export --frozen --no-dev --extra web --no-emit-project --no-header -o requirements.txt \
+    && pip install --require-hashes -r requirements.txt
 
 # ---- runtime stage
 FROM python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34 AS runtime

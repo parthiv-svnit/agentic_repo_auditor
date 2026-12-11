@@ -2,7 +2,7 @@
 # ecosystem, and CI (tests, self-audit, Docker build) must pass before anything is merged.
 version: 2
 updates:
-  - package-ecosystem: pip          # requirements*.txt lock files (hash-pinned)
+  - package-ecosystem: uv           # pyproject.toml + uv.lock (cross-platform, hash-pinned)
     directory: /
     schedule:
       interval: weekly
@@ -21,7 +21,7 @@ updates:
       github-actions:
         patterns: ["*"]
 
-  - package-ecosystem: docker       # the digest-pinned python:3.11-slim base image
+  - package-ecosystem: docker       # the digest-pinned python:3.11-slim and uv images
     directory: /
     schedule:
       interval: weekly

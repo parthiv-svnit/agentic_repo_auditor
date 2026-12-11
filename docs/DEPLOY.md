@@ -121,9 +121,9 @@ variables. The app requests **no OAuth scopes**: users grant access to their pub
 ## Running it locally
 
 ```bash
-pip install -r requirements.txt
+uv sync --extra web            # or, without uv: pip install -e ".[web]"
 # .env: GROQ_API_KEY=gsk_...
-uvicorn web.main:create_app --factory --reload
+uv run uvicorn web.main:create_app --factory --reload
 ```
 
 Open <http://localhost:8000>, click **Audit a repository**, then **Continue as guest** or create an account.

@@ -206,27 +206,23 @@ Each of these rules exists because a live run produced exactly that failure. See
 
 ### Install and run locally
 
-**macOS / Linux**
+With [uv](https://docs.astral.sh/uv/getting-started/installation/) (recommended: installs the exact
+locked versions):
 
 ```bash
 git clone https://github.com/parthiv-svnit/agentic_repo_auditor.git
 cd agentic_repo_auditor
-python3 -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env            # then paste your GROQ_API_KEY into .env
-uvicorn web.main:create_app --factory --reload
+uv sync --extra web             # creates .venv from uv.lock
+cp .env.example .env            # Windows: copy .env.example .env; then paste your GROQ_API_KEY
+uv run uvicorn web.main:create_app --factory --reload
 ```
 
-**Windows (PowerShell)**
+With plain pip (compatible versions rather than the exact lock):
 
-```powershell
-git clone https://github.com/parthiv-svnit/agentic_repo_auditor.git
-cd agentic_repo_auditor
+```bash
 python -m venv venv
-venv\Scripts\activate
-pip install -r requirements.txt
-copy .env.example .env          # then paste your GROQ_API_KEY into .env
+source venv/bin/activate        # Windows: venv\Scripts\activate
+pip install -e ".[web]"
 uvicorn web.main:create_app --factory --reload
 ```
 
@@ -554,23 +550,20 @@ docs/                       # DESIGN.md · DEPLOY.md · screenshots
 ## Development and testing
 
 ```bash
-pip install -r requirements-dev.txt        # the dev lock: runtime + test tools, all hash-pinned
-ruff check .                               # lint, including bandit security (S) and complexity (C90) rules
-pytest                                     # 246 tests, no network or API keys needed
-pytest --cov                               # with branch coverage (CI fails below 90%)
-python -m auditor scan . --fail-on high    # the project must pass its own audit
+uv sync --extra web                               # runtime + dev tools, exactly as locked
+uv run ruff check .                               # lint, including bandit security (S) and complexity (C90) rules
+uv run pytest                                     # 246 tests, no network or API keys needed
+uv run pytest --cov                               # with branch coverage (CI fails below 90%)
+uv run python -m auditor scan . --fail-on high    # the project must pass its own audit
 ```
 
-**Dependencies are locked.** `requirements.in` and `requirements-dev.in` list the direct
-dependencies; `requirements.txt` and `requirements-dev.txt` are generated lock files that pin every
-package (including transitive ones) with SHA-256 hashes, for every platform and Python 3.11+. The
-Docker build installs with `--require-hashes`, so it gets exactly the tested versions. To change a
-dependency, edit the `.in` file and regenerate:
-
-```bash
-uv pip compile requirements.in --universal --python-version 3.11 --generate-hashes -o requirements.txt
-uv pip compile requirements-dev.in --universal --python-version 3.11 --generate-hashes -o requirements-dev.txt
-```
+**Dependencies are locked.** `pyproject.toml` lists the direct dependencies (the static core needs
+only pydantic; the `llm` and `web` extras add CrewAI and FastAPI; the `dev` group adds the test
+tools). `uv.lock` pins every package, including transitive ones, with SHA-256 hashes, for every
+platform and Python 3.11+. CI installs with `uv sync --locked`, which fails if the lock is out of
+date, and the Docker build installs the exported lock with `pip --require-hashes`, so production
+gets exactly the tested versions. To change a dependency, edit `pyproject.toml` and run `uv lock`.
+Dependabot proposes updates to the lock, the GitHub Actions and the Docker base image every week.
 
 The test suite covers every analyzer, the GitHub fetcher (with mocked HTTP), context packing,
 grounding and trust boundaries, scoring, every report format, provider validation, the rate limiter,

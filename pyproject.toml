@@ -15,6 +15,10 @@ dependencies = ["pydantic>=2.7"]  # the static core is dependency-light on purpo
 llm = ["crewai==0.193.2", "python-dotenv>=1.0"]
 web = ["crewai==0.193.2", "python-dotenv>=1.0", "fastapi==0.167.0", "uvicorn==0.52.0"]
 
+# Development tools (installed by `uv sync`). All versions are locked, with hashes, in uv.lock.
+[dependency-groups]
+dev = ["httpx", "pytest==9.2.0", "pytest-cov", "ruff==0.17.7"]
+
 [project.scripts]
 repo-auditor = "auditor.cli:main"
 
