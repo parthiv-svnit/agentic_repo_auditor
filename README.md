@@ -22,8 +22,9 @@ It ships three ways:
 - a **command-line tool**;
 - a **GitHub Actions quality gate** that outputs SARIF for GitHub code scanning.
 
-<!-- Live demo: add the deployed URL here, e.g. https://agentic-repo-auditor.onrender.com -->
-[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/parthiv-svnit/agentic_repo_auditor)
+**🌐 Live site: <https://agentic-repo-auditor.onrender.com>**
+([sample report](https://agentic-repo-auditor.onrender.com/r/sample), no sign-in needed). It runs on
+Render's free plan, so the first visit after a quiet period can take about a minute to wake up.
 
 ![Landing page](docs/images/landing.png)
 
