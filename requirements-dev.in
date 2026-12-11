@@ -4,4 +4,5 @@
 -r requirements.in
 httpx           # FastAPI TestClient (version comes from the runtime lock)
 pytest==9.2.0
+pytest-cov      # coverage measurement in CI
 ruff==0.17.7

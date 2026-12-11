@@ -17,6 +17,8 @@ dist/
 .pytest_cache/
 .ruff_cache/
 .coverage
+coverage.json
+coverage.xml
 htmlcov/
 
 # Auditor output (web database, local history, exported reports).

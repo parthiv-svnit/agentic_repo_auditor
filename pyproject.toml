@@ -50,3 +50,12 @@ testpaths = ["tests"]
 pythonpath = ["."]
 addopts = "-q -p no:anyio"
 filterwarnings = ["ignore:Using `httpx` with `starlette.testclient`"]
+
+[tool.coverage.run]
+source = ["auditor", "web"]
+branch = true
+
+[tool.coverage.report]
+skip_empty = true
+exclude_also = ["if TYPE_CHECKING:", "if __name__ == .__main__.:"]
+fail_under = 90  # CI fails if coverage drops below this (91.7% when introduced)
