@@ -36,42 +36,6 @@ jobs:
           uv run --no-sync python -c "import json; t = json.load(open('coverage.json'))['totals'];
           print(f\"### Coverage: {t['percent_covered']:.1f}% ({t['covered_lines']}/{t['num_statements']} lines,
           {t['covered_branches']}/{t['num_branches']} branches)\")" >> "$GITHUB_STEP_SUMMARY"
-      - name: Keep the coverage report for the badge
-        if: matrix.python-version == '3.13'
-        uses: actions/upload-artifact@v7
-        with:
-          name: coverage
-          path: coverage.json
-          retention-days: 7
-
-  coverage-badge:
-    name: Publish coverage badge
-    runs-on: ubuntu-latest
-    needs: test
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    permissions:
-      contents: write  # force-pushes a one-commit "badges" branch holding coverage.svg
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
-        with:
-          python-version: "3.12"
-      - uses: actions/download-artifact@v8
-        with:
-          name: coverage
-      - name: Render the badge (stdlib only, same renderer as the website's report badges)
-        run: python scripts/coverage_badge.py coverage.json coverage.svg
-      - name: Push it to the badges branch
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          mkdir badges && mv coverage.svg badges/ && cd badges
-          git init -q -b badges
-          git add coverage.svg
-          git -c user.name="github-actions[bot]" \
-              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-              commit -q -m "Update coverage badge"
-          git push -f -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" badges
 
   core-only:
     name: Static core needs only pydantic

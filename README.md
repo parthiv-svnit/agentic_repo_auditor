@@ -5,7 +5,7 @@
 [![FastAPI](https://img.shields.io/badge/web-FastAPI-009688.svg)](https://fastapi.tiangolo.com)
 [![CrewAI](https://img.shields.io/badge/agents-CrewAI-orange.svg)](https://crewai.com)
 [![SARIF 2.1.0](https://img.shields.io/badge/output-SARIF%202.1.0-6f42c1.svg)](https://docs.github.com/en/code-security/code-scanning/integrating-with-code-scanning/sarif-support-for-code-scanning)
-[![Coverage](https://raw.githubusercontent.com/parthiv-svnit/agentic_repo_auditor/badges/coverage.svg)](https://github.com/parthiv-svnit/agentic_repo_auditor/actions/workflows/ci.yml)
+[![Branch coverage ≥ 90%, enforced in CI](https://img.shields.io/badge/coverage-%E2%89%A590%25-brightgreen.svg)](https://github.com/parthiv-svnit/agentic_repo_auditor/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 **AI code review that has to show its work.**
@@ -192,7 +192,7 @@ Each of these rules exists because a live run produced exactly that failure. See
 | Front end | Vanilla JavaScript ES modules, HTML, CSS: no framework, no build step |
 | Auth | scrypt password hashing, server-side sessions, GitHub OAuth |
 | Output | Markdown, JSON, SARIF 2.1.0, SVG badges |
-| Quality | pytest (246 tests, over 90% branch coverage), Ruff (including bandit and McCabe rules), self-audit in CI |
+| Quality | pytest (245 tests, over 90% branch coverage), Ruff (including bandit and McCabe rules), self-audit in CI |
 | Deployment | Docker (non-root, multi-stage), Render blueprint, GitHub Actions |
 
 ## Getting started
@@ -542,7 +542,7 @@ web/                        # the website
 ├── badge.py · config.py    # SVG badge · settings from environment variables
 ├── data/sample_report.json # the sample report shown on the site
 └── static/                 # HTML, CSS and ES-module JavaScript (no build step)
-tests/                      # 246 tests: analyzers, GitHub fetch, grounding, web API, auth
+tests/                      # 245 tests: analyzers, GitHub fetch, grounding, web API, auth
 scripts/                    # build_sample_report.py
 docs/                       # DESIGN.md · DEPLOY.md · screenshots
 ```
@@ -552,7 +552,7 @@ docs/                       # DESIGN.md · DEPLOY.md · screenshots
 ```bash
 uv sync --extra web                               # runtime + dev tools, exactly as locked
 uv run ruff check .                               # lint, including bandit security (S) and complexity (C90) rules
-uv run pytest                                     # 246 tests, no network or API keys needed
+uv run pytest                                     # 245 tests, no network or API keys needed
 uv run pytest --cov                               # with branch coverage (CI fails below 90%)
 uv run python -m auditor scan . --fail-on high    # the project must pass its own audit
 ```
@@ -569,9 +569,8 @@ The test suite covers every analyzer, the GitHub fetcher (with mocked HTTP), con
 grounding and trust boundaries, scoring, every report format, provider validation, the rate limiter,
 the full pipeline with a fake reviewer, and the web API: sign-in, throttling, CSRF, quotas, own keys,
 cancellation, comparison, sharing and badges. CI runs it on Python 3.11 and 3.13 with **branch
-coverage** (over 90%), fails if coverage drops below 90%, and publishes the coverage badge above to a
-`badges` branch using the same SVG renderer as the website's report badges, with no third-party
-service.
+coverage** (over 90%) and fails if it drops below 90%, so the coverage badge above holds for every
+green build of `main`; the exact figure for each run is in its job summary.
 
 ## Limitations and roadmap
 
